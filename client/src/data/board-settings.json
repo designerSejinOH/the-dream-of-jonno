@@ -1,10 +1,10 @@
 {
   "mobile": {
     "seed": null,
-    "sizeScale": 1.8,
-    "sizeVariance": 1.1,
-    "sizeMin": 0.9,
-    "sizeMax": 1.95,
+    "sizeScale": 1.6,
+    "sizeVariance": 0.7,
+    "sizeMin": 0.5,
+    "sizeMax": 2.05,
     "gap": 6,
     "maxTilt": 12,
     "nameMode": "once",
@@ -13,10 +13,10 @@
     "nameSize": 11,
     "nameWeight": 600,
     "nameRepeat": 1,
-    "outline": 10,
-    "shadow": 0.6,
+    "outline": 6,
+    "shadow": 0.45,
     "hover": "lift",
-    "entrance": "pop"
+    "entrance": "stick"
   },
   "tablet": {
     "seed": null,
@@ -35,7 +35,7 @@
     "outline": 8,
     "shadow": 0.6,
     "hover": "lift",
-    "entrance": "pop"
+    "entrance": "stick"
   },
   "desktop": {
     "seed": null,
@@ -54,6 +54,6 @@
     "outline": 10,
     "shadow": 0.5,
     "hover": "lift",
-    "entrance": "pop"
+    "entrance": "stick"
   }
 }

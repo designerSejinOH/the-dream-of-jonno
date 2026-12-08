@@ -4,6 +4,7 @@ import Link from "next/link";
 import { APP_INFO } from "@/config";
 import type { CSSProperties } from "react";
 import { FaInstagram } from "react-icons/fa";
+import { InView } from "@/components/InView";
 import dreamJongno from "../../../public/logo/dream-jongno.png";
 import dreamStudio from "../../../public/logo/dream-studio.png";
 import jongnoFoundation from "../../../public/logo/jongno-foundation.png";
@@ -68,9 +69,13 @@ const paragraphs = (body: string) =>
 export default function AboutPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-5 pt-10 pb-16 sm:px-8 sm:pt-16 sm:pb-24">
-      <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-zinc-900 sm:text-4xl">사업 소개</h1>
+      <InView as="h1" className="text-[28px] leading-tight font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+        사업 소개
+      </InView>
 
-      <div className="mt-8 border-t border-zinc-900 sm:mt-12">
+      {/* 위 굵은 선은 왼쪽에서 그어지듯 나타남 */}
+      <div className="about-rule mt-8 sm:mt-12" aria-hidden />
+      <div>
         {SECTIONS.map(({ name, logo, logoHeight, body }) => (
           <section
             key={name}
@@ -78,7 +83,7 @@ export default function AboutPage() {
             className="grid gap-6 border-b border-zinc-200 py-10 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-12 sm:py-14 lg:grid-cols-[300px_minmax(0,1fr)]"
           >
             <h2 className="sr-only">{name}</h2>
-            <div className="flex items-start">
+            <InView className="flex items-start">
               <Image
                 src={logo}
                 alt={name}
@@ -86,22 +91,25 @@ export default function AboutPage() {
                 className="about-logo w-auto max-w-full"
                 style={{ "--logo-h": `${logoHeight.base}px`, "--logo-h-sm": `${logoHeight.sm}px` } as CSSProperties}
               />
-            </div>
+            </InView>
             <div className="grid gap-4 text-[15px] leading-[1.85] text-zinc-700 sm:text-[17px]">
-              {paragraphs(body).map((text) => (
-                <p key={text.slice(0, 24)}>{text}</p>
+              {/* 로고 다음에 문단이 차례로 */}
+              {paragraphs(body).map((text, i) => (
+                <InView as="p" key={text.slice(0, 24)} delay={90 * (i + 1)}>
+                  {text}
+                </InView>
               ))}
             </div>
           </section>
         ))}
       </div>
 
-      <div className="mt-12 flex flex-wrap gap-3 sm:mt-16">
+      <InView className="mt-12 flex flex-wrap gap-3 sm:mt-16">
         <Link
           href="/"
           className="rounded-full bg-zinc-900 px-6 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-zinc-700 active:scale-[0.97]"
         >
-          아이들 작품 보러가기
+          작품 보러가기
         </Link>
         <a
           href="https://www.instagram.com/dreamstudiojongno/"
@@ -112,7 +120,7 @@ export default function AboutPage() {
           <FaInstagram className="size-[18px]" aria-hidden />
           인스타그램
         </a>
-      </div>
+      </InView>
     </div>
   );
 }

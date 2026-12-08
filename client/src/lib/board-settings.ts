@@ -40,8 +40,8 @@ export type BoardSettings = {
   shadow: number;
   /** 마우스를 올렸을 때: 없음 / 살짝 떠오름 / 흔들림 */
   hover: "none" | "lift" | "wiggle";
-  /** 처음 나타날 때: 없음 / 톡 튀어나옴 / 위에서 떨어짐 */
-  entrance: "none" | "pop" | "drop";
+  /** 처음 나타날 때(다 불러온 뒤 위에서부터 한 장씩): 없음 / 붙이기 / 톡 튀어나옴 / 위에서 떨어짐 */
+  entrance: "none" | "stick" | "pop" | "drop";
 };
 
 export const DEFAULT_SETTINGS: BoardSettings = {
@@ -61,7 +61,7 @@ export const DEFAULT_SETTINGS: BoardSettings = {
   outline: 0,
   shadow: 0.5,
   hover: "lift",
-  entrance: "pop",
+  entrance: "stick",
 };
 
 const pick = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
@@ -89,7 +89,7 @@ export function resolveSettings(input: Partial<Record<keyof BoardSettings, unkno
     outline: num(input.outline, d.outline, 0, 24),
     shadow: num(input.shadow, d.shadow, 0, 1),
     hover: pick(input.hover, ["none", "lift", "wiggle"] as const, d.hover),
-    entrance: pick(input.entrance, ["none", "pop", "drop"] as const, d.entrance),
+    entrance: pick(input.entrance, ["none", "stick", "pop", "drop"] as const, d.entrance),
   };
 }
 

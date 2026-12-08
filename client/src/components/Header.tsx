@@ -18,7 +18,7 @@ export function Header() {
   const onAbout = pathname === "/about";
   return (
     <header className="sticky top-0 z-20 bg-white/85 backdrop-blur-md">
-      <div className="flex h-16 w-full items-center justify-between gap-3 px-4 sm:h-20 sm:px-6">
+      <div className="flex h-14 w-full items-center justify-between gap-3 px-4 sm:h-20 sm:px-6">
         <Link
           href="/"
           aria-label="꿈의 스튜디오 종로 홈"
@@ -29,15 +29,15 @@ export function Header() {
             alt="꿈의 스튜디오 Dream Studio"
             sizes="200px"
             preload
-            className="home-link-studio h-8 w-auto sm:h-12"
+            className="home-link-studio h-[26px] w-auto sm:h-12"
           />
-          <span className="h-6 w-px bg-zinc-200 sm:h-8" aria-hidden />
+          <span className="h-5 w-px bg-zinc-200 sm:h-8" aria-hidden />
           <Image
             src={dreamJongno}
             alt="꿈의 스튜디오 종로 · 관찰의 언어"
             sizes="64px"
             preload
-            className="home-link-round h-9 w-auto sm:h-14"
+            className="home-link-round h-[30px] w-auto sm:h-14"
           />
         </Link>
         <Link

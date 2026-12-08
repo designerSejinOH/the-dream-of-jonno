@@ -14,6 +14,7 @@ import {
   type DeviceKey,
 } from "@/lib/board-settings";
 import { decodeMask, layoutStickers, type LayoutInput } from "@/lib/sticker-layout";
+import { bakeSticker, loadStickerImage, needsRebake, type BakedSticker } from "@/lib/sticker-bake";
 import type { StickerAsset } from "@/types/student";
 
 export type BoardStudent = {
@@ -24,6 +25,15 @@ export type BoardStudent = {
 
 const isDev = process.env.NODE_ENV === "development";
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+/** 이 시간이 지나도 안 온 스티커는 기다리지 않고 나중에 그냥 보여 줌 */
+const LOAD_TIMEOUT = 12000;
+/** 스티커가 하나씩 붙는 간격(ms) */
+const STICK_STEP = 95;
+/** 로딩 표시가 사라지기 시작한 뒤 첫 스티커가 붙기까지(ms) */
+const STICK_START = 180;
+
+const nextFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 export function StickerBoard({ students }: { students: BoardStudent[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -108,7 +118,7 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
     [students, settings.nameSize],
   );
 
-  const { sizeScale, sizeVariance, sizeMin, sizeMax, gap, maxTilt, nameMode, nameOffset, nameSize, outline } = settings;
+  const { sizeScale, sizeVariance, sizeMin, sizeMax, gap, maxTilt, nameMode, nameOffset, nameSize, outline, shadow } = settings;
   const layout = useMemo(() => {
     if (!width || seed === null) return null;
     return layoutStickers(inputs, {
@@ -130,118 +140,237 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
 
   const bySlug = useMemo(() => new Map(students.map((s) => [s.slug, s])), [students]);
 
+  // ── 1. 스티커 이미지를 전부 미리 불러오기 (그동안 가운데에 로딩 표시)
+  // 배치가 처음 정해지면 그 크기에 맞는 해상도로 한 번만 받습니다.
+  const layoutRef = useRef(layout);
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
+  const hasLayout = layout !== null;
+  const [images, setImages] = useState<Map<string, HTMLImageElement> | null>(null);
+  useEffect(() => {
+    const first = layoutRef.current;
+    if (!first) return;
+    const widths = new Map(first.items.map((item) => [item.id, item.width]));
+    const loaded = new Map<string, HTMLImageElement>();
+    let alive = true;
+    let done = false;
+    const finish = () => {
+      if (!alive || done) return;
+      done = true;
+      setImages(new Map(loaded));
+    };
+    const timer = setTimeout(finish, LOAD_TIMEOUT);
+    Promise.all(
+      students.map((student) =>
+        loadStickerImage(student.sticker, widths.get(student.slug) ?? 200).then(
+          (image) => void loaded.set(student.slug, image),
+          () => undefined, // 못 불러온 스티커는 평범한 이미지로 대신 보여 줌
+        ),
+      ),
+    ).then(finish);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [hasLayout, students]);
+
+  // ── 2. 흰 테두리·그림자를 캔버스에 한 번만 굽기 (스크롤할 때 필터를 다시 계산하지 않게)
+  const [baked, setBaked] = useState<Map<string, BakedSticker>>(() => new Map());
+  const bakedRef = useRef(baked);
+  const [bakedOnce, setBakedOnce] = useState(false);
+  useEffect(() => {
+    if (!images || !layout) return;
+    let alive = true;
+    (async () => {
+      const next = new Map(bakedRef.current);
+      let changed = false;
+      for (const item of layout.items) {
+        const image = images.get(item.id);
+        if (!image) continue;
+        const previous = next.get(item.id);
+        if (previous && !needsRebake(previous, item.width, outline, shadow)) continue;
+        // 하나 굽고 숨 돌리기: 로딩 애니메이션이 끊기지 않게
+        if (changed) await nextFrame();
+        if (!alive) return;
+        try {
+          next.set(item.id, bakeSticker(image, item.width, item.height, outline, shadow));
+          changed = true;
+        } catch {
+          // 굽지 못하면 평범한 이미지로
+        }
+      }
+      if (!alive) return;
+      if (changed) {
+        bakedRef.current = next;
+        setBaked(next);
+      }
+      setBakedOnce(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [images, layout, outline, shadow]);
+
+  const ready = layout !== null && images !== null && bakedOnce;
+
+  // ── 3. 다 준비되면 위에서부터 한 장씩 붙이기. 화면 밖 스티커는 스크롤해서 보일 때 붙음 (한 번만)
+  const [replay, setReplay] = useState(0);
+  const entrance = settings.entrance;
+  useEffect(() => {
+    const board = containerRef.current;
+    if (!ready || !board) return;
+    const stickers = [...board.querySelectorAll<HTMLElement>(".sticker")];
+    for (const element of stickers) {
+      element.classList.remove("is-in");
+      element.style.animationDelay = "";
+    }
+    const instant = entrance === "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (instant || typeof IntersectionObserver === "undefined") {
+      for (const element of stickers) element.classList.add("is-in");
+      return;
+    }
+    let slot = performance.now() + STICK_START;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const now = performance.now();
+        slot = Math.max(slot, now);
+        const shown = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+        for (const { target } of shown) {
+          const element = target as HTMLElement;
+          observer.unobserve(element);
+          element.style.animationDelay = `${Math.round(slot - now)}ms`;
+          element.classList.add("is-in");
+          slot += STICK_STEP;
+        }
+      },
+      // 화면 안으로 조금 들어왔을 때 붙여야 모션이 보임
+      { rootMargin: "0px 0px -6% 0px" },
+    );
+    // 다음 프레임에 관찰 시작 → 클래스를 뺐다 다시 넣을 때 애니메이션이 처음부터 다시 재생됨
+    const frame = requestAnimationFrame(() => stickers.forEach((element) => observer.observe(element)));
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [ready, entrance, replay]);
+
   return (
     <>
-      {outline > 0 ? <OutlineFilter radius={outline} /> : null}
+      <div
+        className={`page-loader ${ready ? "is-done" : ""}`}
+        aria-hidden={ready || undefined}
+      >
+        <BounceLoader size={44} label="작품을 불러오고 있어요" />
+      </div>
       <div
         ref={containerRef}
         className="sticker-board relative w-full"
-        style={
-          {
-            height: layout ? layout.height : "100dvh",
-            "--sticker-shadow": settings.shadow,
-          } as CSSProperties
-        }
+        style={{ height: layout ? layout.height : "100dvh" }}
+        aria-busy={!ready || undefined}
         data-name-hover={settings.nameOnHover || undefined}
         data-hover={settings.hover}
         data-entrance={settings.entrance}
       >
-        {layout ? null : (
-          <div className="absolute inset-x-0 top-[30vh] grid place-items-center">
-            <BounceLoader size={44} label="작품을 불러오고 있어요" />
-          </div>
-        )}
-        {layout?.items.map((item) => {
-          const student = bySlug.get(item.id)!;
-          let label = student.name;
-          // 반복: 100%면 둘레를 빽빽하게 한 줄로. 줄이면 이름 개수가 줄고, 남은 이름들이 둘레에 고르게 벌어져 놓임
-          let spread: { text: string; offset: number }[] | null = null;
-          if (nameMode === "repeat" && measure) {
-            const separator = "\u00a0·\u00a0"; // SVG는 연속 공백을 합치므로 줄바꿈 없는 공백
-            const length = item.textPathLength;
-            const dense = Math.max(1, Math.round(length / measure(student.name + separator)));
-            if (settings.nameRepeat >= 0.99) {
-              label = (student.name + separator).repeat(dense);
-            } else {
-              const count = Math.max(1, Math.round(dense * settings.nameRepeat));
-              const spacing = length / count;
-              // 이어 붙인 윤곽(두 바퀴)의 가운데 구간에 놓아 시작점에서 글자가 잘리지 않게
-              const at = (position: number) => {
-                const offset = ((position % length) + length) % length;
-                return offset < length / 2 ? offset + length : offset;
-              };
-              spread = [];
-              for (let i = 0; i < count; i++) {
-                const center = item.textTopOffset + i * spacing;
-                spread.push({ text: student.name, offset: at(center) });
-                if (count > 1) spread.push({ text: "·", offset: at(center + spacing / 2) });
+        {ready
+          ? layout.items.map((item) => {
+              const student = bySlug.get(item.id)!;
+              let label = student.name;
+              // 반복: 100%면 둘레를 빽빽하게 한 줄로. 줄이면 이름 개수가 줄고, 남은 이름들이 둘레에 고르게 벌어져 놓임
+              let spread: { text: string; offset: number }[] | null = null;
+              if (nameMode === "repeat" && measure) {
+                const separator = " · "; // SVG는 연속 공백을 합치므로 줄바꿈 없는 공백
+                const length = item.textPathLength;
+                const dense = Math.max(1, Math.round(length / measure(student.name + separator)));
+                if (settings.nameRepeat >= 0.99) {
+                  label = (student.name + separator).repeat(dense);
+                } else {
+                  const count = Math.max(1, Math.round(dense * settings.nameRepeat));
+                  const spacing = length / count;
+                  // 이어 붙인 윤곽(두 바퀴)의 가운데 구간에 놓아 시작점에서 글자가 잘리지 않게
+                  const at = (position: number) => {
+                    const offset = ((position % length) + length) % length;
+                    return offset < length / 2 ? offset + length : offset;
+                  };
+                  spread = [];
+                  for (let i = 0; i < count; i++) {
+                    const center = item.textTopOffset + i * spacing;
+                    spread.push({ text: student.name, offset: at(center) });
+                    if (count > 1) spread.push({ text: "·", offset: at(center + spacing / 2) });
+                  }
+                }
               }
-            }
-          }
-          return (
-            <Link
-              key={item.id}
-              href={`/${item.id}`}
-              aria-label={student.name}
-              className="sticker absolute block"
-              style={{
-                left: item.left,
-                top: item.top,
-                width: item.boxWidth,
-                height: item.boxHeight,
-                transform: `rotate(${item.rotation}deg)`,
-                animationDelay: `${Math.round(item.enterDelay * 500)}ms`,
-              }}
-            >
-              {/* 그림자와 마우스 효과는 바깥, 흰 테두리는 이미지에 → 그림자가 테두리 모양을 따라감 */}
-              <span
-                className="sticker-art absolute block"
-                style={{ left: item.pad, top: item.pad, width: item.width, height: item.height }}
-              >
-                <Image
-                  src={student.sticker.src}
-                  width={student.sticker.width}
-                  height={student.sticker.height}
-                  alt=""
-                  sizes={`${Math.ceil(item.width)}px`}
-                  // 스티커는 전부 합쳐도 작아서 처음부터 다 불러옵니다 (스크롤할 때 하나씩 늦게 나타나지 않게)
-                  loading="eager"
-                  draggable={false}
-                  className="sticker-image block h-full w-full"
-                  onLoad={(event) => event.currentTarget.parentElement?.classList.add("is-loaded")}
-                  style={outline > 0 ? { filter: "url(#sticker-outline)" } : undefined}
-                />
-              </span>
-              {item.textPath && nameMode !== "off" ? (
-                <svg
-                  className="sticker-name pointer-events-none absolute inset-0 overflow-visible"
-                  width={item.boxWidth}
-                  height={item.boxHeight}
-                  aria-hidden
+              const art = baked.get(item.id);
+              return (
+                <Link
+                  key={item.id}
+                  href={`/${item.id}`}
+                  aria-label={student.name}
+                  className="sticker absolute block"
+                  style={
+                    {
+                      left: item.left,
+                      top: item.top,
+                      width: item.boxWidth,
+                      height: item.boxHeight,
+                      transform: `rotate(${item.rotation}deg)`,
+                      // 붙을 때 살짝 비틀어진 채로 내려앉는 방향 (스티커마다 다르게)
+                      "--enter-tilt": `${((item.enterDelay - 0.5) * 16).toFixed(1)}deg`,
+                    } as CSSProperties
+                  }
                 >
-                  <path id={`name-path-${item.id}`} d={spread ? item.textPath + item.textPath : item.textPath} fill="none" />
-                  <text fontSize={nameSize} fontWeight={settings.nameWeight} letterSpacing="0.02em">
-                    {spread ? (
-                      spread.map((mark, i) => (
-                        <textPath key={i} href={`#name-path-${item.id}`} startOffset={mark.offset} textAnchor="middle">
-                          {mark.text}
-                        </textPath>
-                      ))
-                    ) : nameMode === "repeat" ? (
-                      <textPath href={`#name-path-${item.id}`} textLength={item.textPathLength} lengthAdjust="spacing">
-                        {label}
-                      </textPath>
+                  <span
+                    className="sticker-art absolute block"
+                    style={{ left: item.pad, top: item.pad, width: item.width, height: item.height }}
+                  >
+                    {art ? (
+                      <BakedArt baked={art} width={item.width} />
                     ) : (
-                      <textPath href={`#name-path-${item.id}`} startOffset={item.textTopOffset} textAnchor="middle">
-                        {label}
-                      </textPath>
+                      <Image
+                        src={student.sticker.src}
+                        width={student.sticker.width}
+                        height={student.sticker.height}
+                        alt=""
+                        sizes={`${Math.ceil(item.width)}px`}
+                        loading="eager"
+                        draggable={false}
+                        className="sticker-image block h-full w-full"
+                      />
                     )}
-                  </text>
-                </svg>
-              ) : null}
-            </Link>
-          );
-        })}
+                  </span>
+                  {item.textPath && nameMode !== "off" ? (
+                    <svg
+                      className="sticker-name pointer-events-none absolute inset-0 overflow-visible"
+                      width={item.boxWidth}
+                      height={item.boxHeight}
+                      aria-hidden
+                    >
+                      <path id={`name-path-${item.id}`} d={spread ? item.textPath + item.textPath : item.textPath} fill="none" />
+                      <text fontSize={nameSize} fontWeight={settings.nameWeight} letterSpacing="0.02em">
+                        {spread ? (
+                          spread.map((mark, i) => (
+                            <textPath key={i} href={`#name-path-${item.id}`} startOffset={mark.offset} textAnchor="middle">
+                              {mark.text}
+                            </textPath>
+                          ))
+                        ) : nameMode === "repeat" ? (
+                          <textPath href={`#name-path-${item.id}`} textLength={item.textPathLength} lengthAdjust="spacing">
+                            {label}
+                          </textPath>
+                        ) : (
+                          <textPath href={`#name-path-${item.id}`} startOffset={item.textTopOffset} textAnchor="middle">
+                            {label}
+                          </textPath>
+                        )}
+                      </text>
+                    </svg>
+                  ) : null}
+                </Link>
+              );
+            })
+          : null}
       </div>
 
       {isDev && !panelHidden ? (
@@ -256,6 +385,7 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
             const next = randomSeed();
             setRandomized(next);
             if (settings.seed !== null) setSettings({ ...settings, seed: next });
+            setReplay((count) => count + 1);
           }}
           count={students.length}
         />
@@ -265,26 +395,24 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
 }
 
 /**
- * 실제 스티커처럼 모양을 따라 흰 여백을 두르는 SVG 필터.
- * 알파를 부풀리고(dilate) 살짝 흐린 뒤 다시 또렷하게 잘라 둥근 테두리를 만듭니다.
+ * 미리 구워 둔 스티커 캔버스를 그대로 붙입니다 (다시 그리지 않음).
+ * 구울 때보다 화면 크기가 조금 달라지면 CSS로 늘려서 씀.
  */
-function OutlineFilter({ radius }: { radius: number }) {
+function BakedArt({ baked, width }: { baked: BakedSticker; width: number }) {
+  const holder = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const element = holder.current;
+    if (!element) return;
+    element.appendChild(baked.canvas);
+    return () => baked.canvas.remove();
+  }, [baked]);
+  const k = width / baked.width;
   return (
-    <svg width="0" height="0" className="absolute" aria-hidden focusable="false">
-      <filter id="sticker-outline" x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
-        <feMorphology in="SourceAlpha" operator="dilate" radius={radius * 0.7} result="grown" />
-        <feGaussianBlur in="grown" stdDeviation={Math.max(0.5, radius * 0.35)} result="soft" />
-        <feComponentTransfer in="soft" result="shape">
-          <feFuncA type="linear" slope="8" intercept="-2" />
-        </feComponentTransfer>
-        <feFlood floodColor="#ffffff" result="white" />
-        <feComposite in="white" in2="shape" operator="in" result="outline" />
-        <feMerge>
-          <feMergeNode in="outline" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
-    </svg>
+    <span
+      ref={holder}
+      className="sticker-canvas"
+      style={{ left: -baked.margin * k, top: -baked.margin * k, width: baked.fullWidth * k, height: baked.fullHeight * k }}
+    />
   );
 }
 
@@ -464,11 +592,12 @@ function DevPanel({
                   onChange={(v) => set("hover", v)}
                 />
               </Field>
-              <Field label="처음 나타날 때" hint="다시 섞기로 확인">
+              <Field label="처음 나타날 때" hint="고르면 다시 재생">
                 <Segmented
                   value={settings.entrance}
                   options={[
                     ["none", "없음"],
+                    ["stick", "붙이기"],
                     ["pop", "톡"],
                     ["drop", "떨어짐"],
                   ]}

@@ -151,54 +151,78 @@
   overflow-x: clip;
 }
 
-/* 효과 종류는 보드의 data-hover / data-entrance, 그림자 세기는 --sticker-shadow(0~1)로 정합니다. */
-.sticker-board {
-  --sticker-shadow: 0.5;
-}
-
+/* 효과 종류는 보드의 data-hover / data-entrance로 정합니다.
+   흰 테두리와 그림자는 스티커마다 캔버스에 미리 구워 둠(sticker-bake.ts) → 스크롤할 때 필터 계산이 없어 휴대폰에서도 깜빡이지 않음 */
 .sticker {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   transition:
     left 0.5s ease,
     top 0.5s ease;
 }
 
-[data-entrance="pop"] .sticker {
-  animation: sticker-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+/* 다 불러온 뒤 위에서부터 한 장씩: 붙기 전엔 숨겨 둠 (is-in은 StickerBoard가 순서대로 붙임) */
+.sticker:not(.is-in) {
+  opacity: 0;
 }
 
-[data-entrance="drop"] .sticker {
-  animation: sticker-drop 0.6s cubic-bezier(0.25, 1.4, 0.4, 1) both;
+/* backwards: 끝난 뒤엔 애니메이션이 남지 않아 화면 레이어가 쌓이지 않음 */
+[data-entrance="stick"] .sticker.is-in {
+  animation: sticker-stick 0.62s linear backwards;
+}
+
+[data-entrance="pop"] .sticker.is-in {
+  animation: sticker-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
+}
+
+[data-entrance="drop"] .sticker.is-in {
+  animation: sticker-drop 0.6s cubic-bezier(0.25, 1.4, 0.4, 1) backwards;
 }
 
 .sticker-art {
-  filter: drop-shadow(
-    0 calc(1px + 4px * var(--sticker-shadow)) calc(2px + 8px * var(--sticker-shadow))
-      rgb(0 0 0 / calc(0.3 * var(--sticker-shadow)))
-  );
   transition:
     transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4),
     filter 0.25s ease;
+}
+
+/* 구운 캔버스: 이미지 칸보다 테두리·그림자만큼 크게 바깥으로 걸쳐 놓임 */
+.sticker-canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.sticker-canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .sticker-image {
   max-width: none;
 }
 
-.sticker:hover {
-  z-index: 10;
+/* 손가락으로 누를 때: 살짝 눌림 (휴대폰에서 눌렀다는 느낌) */
+.sticker:active .sticker-art {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
 }
 
-/* 떠오름: 살짝 커지며 그림자가 깊어짐 (책상에서 스티커를 들어 올리는 느낌) */
-[data-hover="lift"] .sticker:hover .sticker-art {
-  transform: translateY(-4px) scale(1.06);
-  filter: drop-shadow(
-    0 calc(6px + 8px * var(--sticker-shadow)) calc(8px + 14px * var(--sticker-shadow))
-      rgb(0 0 0 / calc(0.36 * var(--sticker-shadow)))
-  );
-}
+/* 마우스가 있는 기기에서만 올렸을 때 효과 (휴대폰에선 탭한 뒤 들뜬 채로 남지 않게) */
+@media (hover: hover) and (pointer: fine) {
+  .sticker:hover {
+    z-index: 10;
+  }
 
-[data-hover="wiggle"] .sticker:hover .sticker-art {
-  animation: sticker-wiggle 0.5s ease-in-out;
+  /* 떠오름: 살짝 커지며 그림자가 깊어짐 (책상에서 스티커를 들어 올리는 느낌) */
+  [data-hover="lift"] .sticker:hover .sticker-art {
+    transform: translateY(-4px) scale(1.06);
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.16));
+  }
+
+  [data-hover="wiggle"] .sticker:hover .sticker-art {
+    animation: sticker-wiggle 0.5s ease-in-out;
+  }
 }
 
 .sticker-name {
@@ -212,6 +236,37 @@
 
 [data-name-hover] .sticker:hover .sticker-name {
   opacity: 1;
+}
+
+/* 붙이기: 손에 들고 있던 스티커(크게, 살짝 비틀림)가 내려와 꾹 눌려 붙고 → 살짝 튕겨 자리 잡음 */
+@keyframes sticker-stick {
+  0% {
+    opacity: 0;
+    scale: 1.32;
+    translate: 0 -18px;
+    rotate: var(--enter-tilt, -6deg);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1);
+  }
+  22% {
+    opacity: 1;
+  }
+  55% {
+    scale: 0.95;
+    translate: 0 1px;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+  }
+  78% {
+    scale: 1.015;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
 }
 
 @keyframes sticker-pop {
@@ -244,6 +299,37 @@
   }
 }
 
+/* 스티커·작품 사진을 다 불러올 때까지 화면 가운데 로딩 표시 (메인·상세 공통).
+   흰 바탕이 처음부터 화면을 덮어 아래 내용과 겹치지 않게 함 (헤더는 z-index가 더 높아 그대로 보임).
+   공은 금방 끝나면 아예 안 보이게 살짝 늦게 나타남. 다 오면 흰 바탕째로 사라지며 내용이 드러남 */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+.page-loader > * {
+  animation: page-loader-in 0.3s ease 0.15s backwards;
+}
+
+.page-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes page-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sticker,
   .sticker-art {
@@ -257,9 +343,9 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 15px 0 13px;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 11px;
   border: 1px solid rgb(0 0 0 / 0.12);
   border-radius: 9999px;
   background: #fff;
@@ -329,7 +415,7 @@
   background: #08b9e0;
 }
 .about-button-label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -410,10 +496,12 @@
 /* 값(헤더 높이 등)은 SketchBook이 실제로 재서 덮어씁니다. 아래는 첫 화면용 기본값 */
 .book-page {
   --controls-bottom: 12px;
-  --book-top: 64px;
-  --paper: #fdfbf6;
-  --paper-back: #f2eee5;
+  --book-top: 56px;
+  /* 작품이 주인공: 종이는 그냥 흰 종이, 바탕은 아주 옅은 벽 색 */
+  --paper: #ffffff;
+  --wall: #f4f3f0;
   --ink: #1f1d1a;
+  --muted: #8a857b;
   /* 헤더 아래 화면을 꽉 채우고, 문서 자체는 스크롤하지 않음
      → 휴대폰 브라우저 주소창·툴바가 접혔다 펴졌다 하지 않아 레이아웃이 흔들리지 않음 */
   display: flex;
@@ -443,48 +531,55 @@
   display: none;
 }
 
-/* 학생 이름 띠: 헤더 바로 아래. 이름은 "사업 소개" 버튼과 같은 스티커 같은 이름표 */
+/* 학생 이름 띠: 헤더 바로 아래. 로고와 같은 왼쪽 선에 이름, 오른쪽에 지금 몇 번째인지 */
 .book-bar {
   position: relative;
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 46px;
+  justify-content: space-between;
+  gap: 16px;
+  height: 52px;
   padding: 0 16px;
-  border-bottom: 1px solid rgb(0 0 0 / 0.06);
+  border-bottom: 1px solid rgb(0 0 0 / 0.07);
+  background: #fff;
 }
 
 .book-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  min-width: 0;
   overflow: hidden;
-  max-width: 60vw;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #1f1d1a;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.book-count-total {
-  display: none;
-}
-
 .book-count {
+  flex: none;
   font-variant-numeric: tabular-nums;
   font-size: 13px;
-  font-weight: 700;
-  color: #8a857b;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--muted);
   white-space: nowrap;
 }
 
+.book-count b {
+  font-weight: 800;
+  color: var(--ink);
+}
+
 @media (min-width: 640px) {
+  .book-bar {
+    height: 64px;
+    padding: 0 24px;
+  }
+
   .book-name {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .book-count {
@@ -499,7 +594,7 @@
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: #1f1d1a;
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -520,6 +615,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  background: var(--wall);
 }
 
 /* 넘김용 스크롤 영역: 이 안에서만 스크롤하고, 한 장씩 딱딱 멈춤 */
@@ -614,17 +710,17 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 4px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
+/* 그냥 흰 종이: 모서리는 각지게, 가장자리는 가는 선 + 아주 옅은 그림자만 */
 .sheet-front {
-  background: #fdfcf9;
+  background: var(--paper);
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.05),
-    0 2px 4px rgb(0 0 0 / 0.06),
-    0 14px 32px -14px rgb(0 0 0 / 0.32);
+    0 0 0 1px rgb(0 0 0 / 0.045),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 10px 24px -18px rgb(0 0 0 / 0.28);
 }
 
 /* 위 장이 들리면서 드리우는 그림자 / 이 장이 기울며 어두워지는 빛 */
@@ -633,24 +729,14 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.08) 55%, transparent);
-  opacity: calc(var(--shade, 0) + var(--f, 0) * 0.45);
-}
-
-/* 아래에 깔린 장일수록 살짝 어둡게 → 맨 위 장에 시선이 가도록 */
-.sheet-front::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: rgb(30 25 20);
-  opacity: calc(min(var(--depth, 0), 3) * 0.05);
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.05) 55%, transparent);
+  opacity: calc(var(--shade, 0) + var(--f, 0) * 0.4);
 }
 
 .sheet-back {
   transform: rotateX(180deg);
-  background: #f3f1ec;
+  background: #f7f7f5;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05);
   /* 위로 넘어가는 뒷면은 금방 사라지게 */
   opacity: clamp(0, (1 - var(--f, 0)) * 2.5, 1);
 }
@@ -673,18 +759,24 @@
   width: min(100cqw, 100cqh * var(--ia));
   aspect-ratio: var(--ia);
   overflow: hidden;
-  border-radius: 2px;
-  background: linear-gradient(100deg, #eeebe4 30%, #f7f5f0 50%, #eeebe4 70%) 0 0 / 220% 100%;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.05),
-    0 1px 2px rgb(0 0 0 / 0.12),
-    0 3px 8px -4px rgb(0 0 0 / 0.18);
+  /* 종이에 인쇄된 것처럼: 모서리 각지게, 그림자 없이 */
+  background: linear-gradient(100deg, #efeeeb 30%, #f7f6f4 50%, #efeeeb 70%) 0 0 / 220% 100%;
   animation: skeleton-shine 1.4s ease-in-out infinite;
 }
 
 .sheet-photo.is-loaded {
   background: none;
   animation: none;
+}
+
+/* 밝은 배경 사진이 종이에 녹아들지 않게 아주 가는 테두리 */
+.sheet-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.05);
+  pointer-events: none;
 }
 
 .sheet-image {
@@ -751,9 +843,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 8px 14px 8px 12px;
   border-radius: 9999px;
-  background: rgb(31 29 26 / 0.78);
+  background: rgb(31 29 26 / 0.82);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-size: 13px;
@@ -788,43 +880,69 @@
 /* 마지막 장: 버튼 두 개만 */
 .book-end {
   display: grid;
-  gap: 10px;
-  width: min(100%, 260px);
+  justify-items: center;
+  gap: 28px;
+  padding: 16px;
+  text-align: center;
 }
 
-.book-button {
-  display: block;
-  padding: 14px 18px;
-  text-align: center;
-  border: 1px solid rgb(0 0 0 / 0.1);
-  border-radius: 9999px;
-  background: #fff;
+.book-end-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.book-end-title b {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.book-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 28px;
+}
+
+/* 가는 밑줄만 있는 글자 버튼: 마우스를 올리면 밑줄이 진해짐 */
+.book-link {
+  padding: 4px 0;
+  border-bottom: 1px solid rgb(0 0 0 / 0.25);
   font-size: 15px;
-  font-weight: 700;
-  color: #1f1d1a;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
   transition:
-    background 0.15s ease,
-    transform 0.15s ease;
+    border-color 0.2s ease,
+    opacity 0.15s ease;
 }
 
 @media (hover: hover) {
-  .book-button:hover {
-    background: #f6f5f2;
-  }
-
-  .book-button.is-primary:hover {
-    background: #34312c;
+  .book-link:hover {
+    border-color: var(--ink);
   }
 }
 
-.book-button:active {
-  transform: scale(0.97);
+.book-link:active {
+  opacity: 0.6;
 }
 
-.book-button.is-primary {
-  border-color: #1f1d1a;
-  background: #1f1d1a;
-  color: #fff;
+.book-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .book-end-title {
+    font-size: 20px;
+  }
+
+  .book-link {
+    font-size: 16px;
+  }
 }
 
 /* 아래 이전·다음 */
@@ -838,7 +956,7 @@
   z-index: 100;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
 }
 
 .book-arrow {
@@ -872,15 +990,6 @@
   box-shadow: none;
 }
 
-.book-controls-label {
-  min-width: 64px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: #52525b;
-  font-variant-numeric: tabular-nums;
-}
-
 /* 세로 화면(휴대폰·태블릿 세로): 이전·다음은 목록 띠 양옆에 있으므로 종이 아래 버튼은 숨김 */
 @media not all and (orientation: landscape) and (min-width: 640px) {
   .book-controls {
@@ -898,25 +1007,51 @@
   }
 }
 
-/* 스티커가 불러와지기 전: 자리만 부드럽게 반짝임 → 오면 나타남 */
-.sticker-art:not(.is-loaded) {
-  border-radius: 28%;
-  background: linear-gradient(100deg, #f1efea 30%, #f8f7f4 50%, #f1efea 70%) 0 0 / 220% 100%;
-  animation: skeleton-shine 1.4s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  .sheet-photo {
+    animation: none;
+  }
 }
 
-.sticker-art .sticker-image {
-  opacity: 0;
-  transition: opacity 0.35s ease;
+/* 상세 페이지 첫 로딩: 사진을 다 받기 전엔 종이·목록을 숨겨 두고, 다 오면 아래 장부터 쌓이며 나타남 */
+.book-page:not(.is-ready) :is(.pile, .book-hint, .book-controls, .book-thumbs-list, .book-thumbs-arrow) {
+  visibility: hidden;
 }
 
-.sticker-art.is-loaded .sticker-image {
-  opacity: 1;
+.book-page.is-ready .sheet {
+  animation: sheet-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.1s + var(--in, 0) * 0.11s);
+}
+
+.book-page.is-ready :is(.book-thumbs-list, .book-thumbs-arrow, .book-controls) {
+  animation: page-fade-in 0.6s ease 0.35s backwards;
+}
+
+.book-page.is-ready .book-hint {
+  animation:
+    page-fade-in 0.6s ease 0.6s backwards,
+    hint-bob 1.8s ease-in-out 0.6s infinite;
+}
+
+/* 종이는 금방 불투명해지고(아래 장 사진이 비쳐 보이지 않게) 나머지는 미끄러져 올라와 자리 잡음 */
+@keyframes sheet-in {
+  0% {
+    opacity: 0;
+    translate: 0 40px;
+  }
+  18% {
+    opacity: 1;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sticker-art:not(.is-loaded),
-  .sheet-photo {
+  .book-page.is-ready :is(.sheet, .book-thumbs-list, .book-thumbs-arrow, .book-controls, .book-hint) {
     animation: none;
   }
 }
@@ -929,7 +1064,7 @@
   align-items: center;
   gap: 2px;
   padding: 0 8px env(safe-area-inset-bottom, 0px);
-  border-top: 1px solid rgb(0 0 0 / 0.06);
+  border-top: 1px solid rgb(0 0 0 / 0.07);
   background: #fff;
 }
 
@@ -976,11 +1111,11 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior: contain;
-  padding: 10px 10px;
+  padding: 12px 12px;
   scrollbar-width: none;
   scroll-padding-inline: 10px;
   /* 양 끝을 흐리게 → 옆으로 더 있다는 느낌 */
@@ -994,16 +1129,13 @@
 .book-thumb {
   position: relative;
   flex: none;
-  width: 56px;
-  height: 56px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: linear-gradient(100deg, #eeebe4 30%, #f7f5f0 50%, #eeebe4 70%) 0 0 / 220% 100%;
+  width: 52px;
+  height: 52px;
+  /* 사진은 각지게 */
+  background: linear-gradient(100deg, #efeeeb 30%, #f7f6f4 50%, #efeeeb 70%) 0 0 / 220% 100%;
   animation: skeleton-shine 1.4s ease-in-out infinite;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 0.2s ease,
-    rotate 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 .book-thumb:has(img.is-loaded) {
@@ -1015,41 +1147,31 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.3s ease, filter 0.2s ease;
+  transition: opacity 0.3s ease;
   pointer-events: none;
 }
 
+/* 지금 보고 있지 않은 작품은 옅게 → 지금 작품이 또렷하게 */
 .book-thumb img.is-loaded {
+  opacity: 0.62;
+}
+
+.book-thumb.is-current img.is-loaded {
   opacity: 1;
 }
 
-/* 지금 보고 있지 않은 작품은 살짝 흐리게 → 지금 작품이 눈에 띄도록 */
-.book-thumb:not(.is-current) img.is-loaded {
-  filter: saturate(0.85) brightness(0.97);
-}
-
+/* 지금 작품: 사진 둘레에 한 칸 띄운 검은 선 */
 .book-thumb::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  inset: -4px;
+  border: 2px solid transparent;
   pointer-events: none;
-  transition: box-shadow 0.2s ease;
-}
-
-.book-thumb.is-current {
-  overflow: visible;
-}
-
-.book-thumb.is-current img {
-  border-radius: inherit;
+  transition: border-color 0.2s ease;
 }
 
 .book-thumb.is-current::after {
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 4px #1f1d1a;
+  border-color: var(--ink);
 }
 
 .book-thumb:active {
@@ -1058,21 +1180,20 @@
 
 @media (hover: hover) {
   .book-thumb:hover img.is-loaded {
-    filter: none;
+    opacity: 1;
   }
 }
 
 .book-thumb:focus-visible {
-  outline: 2px solid #1f1d1a;
-  outline-offset: 2px;
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
 }
 
 /* 태블릿 세로: 띠의 썸네일·버튼을 조금 크게 */
 @media (min-width: 640px) {
   .book-thumb {
-    width: 72px;
-    height: 72px;
-    border-radius: 12px;
+    width: 68px;
+    height: 68px;
   }
 
   .book-thumbs-arrow {
@@ -1096,17 +1217,6 @@
     flex-direction: row;
   }
 
-  .book-bar {
-    height: 62px;
-  }
-
-  .book-count-position {
-    display: none;
-  }
-
-  .book-count-total {
-    display: inline;
-  }
 
   .book-thumbs {
     display: flex;
@@ -1116,8 +1226,8 @@
     padding: 0;
     width: clamp(180px, 24vw, 340px);
     border-top: 0;
-    border-left: 1px solid rgb(0 0 0 / 0.06);
-    background: #fbfaf7;
+    border-left: 1px solid rgb(0 0 0 / 0.07);
+    background: #fff;
   }
 
 
@@ -1128,10 +1238,10 @@
     /* 영역 높이에 맞춰 줄이 눌리지 않게: 정사각형 그대로 쌓이고 넘치면 스크롤 */
     grid-auto-rows: max-content;
     align-content: start;
-    gap: 8px;
+    gap: 12px;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     mask-image: none;
     scrollbar-width: thin;
     scrollbar-color: rgb(0 0 0 / 0.15) transparent;
@@ -1155,29 +1265,29 @@
     width: auto;
     height: auto;
     aspect-ratio: 1;
-    border-radius: 8px;
   }
 
+  /* 번호: 사진 왼쪽 아래 모서리에 붙은 작은 네모 칸 */
   .book-thumb-number {
     position: absolute;
-    left: 5px;
-    top: 5px;
+    left: 0;
+    bottom: 0;
+    z-index: 1;
     display: block;
     min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    border-radius: 9999px;
-    background: rgb(255 255 255 / 0.9);
-    color: #3f3f46;
-    font-size: 11px;
+    height: 18px;
+    padding: 0 4px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 10px;
     font-weight: 700;
-    line-height: 20px;
+    line-height: 18px;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
 
   .book-thumb.is-current .book-thumb-number {
-    background: #1f1d1a;
+    background: var(--ink);
     color: #fff;
   }
 }
@@ -1307,7 +1417,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 2px;
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -1706,5 +1815,141 @@
   .home-link-studio,
   .home-link-round {
     transition: none;
+  }
+}
+
+/* ───────────── 푸터 ───────────── */
+/* 글자는 모두 같은 크기·굵기·색(--footer-text) 하나로: 주최/주관/후원과 아래 두 문장이 한 덩어리로 보이게.
+   간격도 글자 크기에 맞춘 한 단위(--footer-gap)의 배수로만 씁니다 */
+.site-footer {
+  --footer-text: 12px;
+  --footer-line: 20px;
+  --footer-gap: 12px;
+  --logo-h: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--footer-gap) * 2);
+  width: 100%;
+  padding: calc(var(--footer-gap) * 2) 16px calc(var(--footer-gap) * 2 + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgb(0 0 0 / 0.07);
+  font-size: var(--footer-text);
+  font-weight: 500;
+  line-height: var(--footer-line);
+  letter-spacing: -0.01em;
+  color: #8a857b;
+}
+
+/* 휴대폰: 이름 칸(주최·주관·후원) | 로고 — 표처럼 줄 맞춤 */
+.footer-orgs {
+  display: grid;
+  gap: var(--footer-gap);
+}
+
+.footer-org {
+  display: grid;
+  /* 이름 칸 = 두 글자 폭 + 한 단위 */
+  grid-template-columns: calc(var(--footer-text) * 2) 1fr;
+  align-items: center;
+  column-gap: var(--footer-gap);
+}
+
+.footer-org dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--footer-gap) calc(var(--footer-gap) * 1.5);
+  min-width: 0;
+}
+
+/* 로고 높이 = 기준 높이 × 로고별 보정(--s). 기준 높이 줄 안에서 가운데 */
+.footer-logo {
+  height: calc(var(--logo-h) * var(--s, 1));
+  margin-block: calc(var(--logo-h) * (1 - var(--s, 1)) / 2);
+  width: auto;
+}
+
+.footer-meta {
+  display: grid;
+}
+
+@media (min-width: 640px) {
+  .site-footer {
+    --logo-h: 24px;
+    padding-inline: 24px;
+  }
+}
+
+/* 넓은 화면: 세 묶음을 한 줄로, 안내 문구는 오른쪽 */
+@media (min-width: 1024px) {
+  .site-footer {
+    --footer-text: 13px;
+    --footer-line: 22px;
+    --footer-gap: 14px;
+    --logo-h: 28px;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(var(--footer-gap) * 3);
+  }
+
+  .footer-orgs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--footer-gap) calc(var(--footer-gap) * 3);
+  }
+
+  .footer-org {
+    display: flex;
+  }
+
+  .footer-meta {
+    flex: none;
+    text-align: right;
+  }
+}
+
+/* ───────────── 스크롤하면 나타나기 (InView) ───────────── */
+/* 스크립트가 켜져 있을 때만 숨겨 둠 → 스크립트가 안 돌면 그냥 보임 */
+@media (scripting: enabled) {
+  .inview {
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .inview:not(.is-in) {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  /* 사업 소개 맨 위 굵은 선: 왼쪽에서 오른쪽으로 그어짐 */
+  .about-rule {
+    animation: about-rule-in 1s cubic-bezier(0.65, 0, 0.35, 1) 0.15s backwards;
+  }
+}
+
+.about-rule {
+  height: 1px;
+  background: #18181b;
+  transform-origin: left;
+}
+
+@keyframes about-rule-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inview,
+  .inview:not(.is-in) {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+
+  .about-rule {
+    animation: none;
   }
 }

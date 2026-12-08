@@ -161,7 +161,7 @@ type DistanceField = {
 };
 
 /** 각 칸에서 가장 가까운 "채워진 칸"까지의 유클리드 거리(칸 단위) */
-function edt(filled: Uint8Array, w: number, h: number): Float64Array {
+export function edt(filled: Uint8Array, w: number, h: number): Float64Array {
   const grid = new Float64Array(w * h);
   for (let i = 0; i < w * h; i++) grid[i] = filled[i] ? 0 : INF;
   const n = Math.max(w, h);

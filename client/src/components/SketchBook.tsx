@@ -1,7 +1,7 @@
 "use client";
 
 import { useDrag } from "@use-gesture/react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Artwork } from "@/types/student";
@@ -68,6 +68,25 @@ function choosePaper(works: Artwork[], areaW: number, areaH: number, padRatio: n
   }
   return best;
 }
+/** 작품 사진 크기 (미리 불러오기와 실제 <img>가 같은 파일을 받도록 한곳에서) */
+const PHOTO_SIZES = "(min-width: 1000px) 960px, 92vw";
+const THUMB_SIZES = "(orientation: landscape) and (min-width: 640px) 120px, 64px";
+/** 이만큼 기다렸는데 다 안 왔으면, 맨 위 작품만 와 있어도 먼저 보여 줌 (나머지는 뒤에서 계속 받음) */
+const SOFT_TIMEOUT = 5000;
+/** 이 시간이 지나면 무조건 보여 줌 */
+const HARD_TIMEOUT = 12000;
+
+/** next/image가 고를 것과 같은 주소로 미리 받아 둡니다 (화면 크기·해상도에 맞는 파일만) */
+function preload(work: Artwork, sizes: string): Promise<void> {
+  const { props } = getImageProps({ src: work.src, width: work.width, height: work.height, alt: "", sizes });
+  const image = new window.Image();
+  image.decoding = "async";
+  if (props.sizes) image.sizes = props.sizes;
+  if (props.srcSet) image.srcset = props.srcSet;
+  image.src = props.src;
+  return image.decode().catch(() => undefined); // 못 받은 사진은 그 장에서 다시 시도함
+}
+
 /** 목록에서 이만큼 떨어진 작품은 넘기는 모션 없이 바로 이동 */
 const JUMP_DISTANCE = 2;
 
@@ -76,7 +95,8 @@ function jitter(index: number) {
   const a = Math.sin(index * 12.9898 + 4.1) * 43758.5453;
   const b = Math.sin(index * 78.233 + 1.7) * 12543.1234;
   const side = index % 2 === 0 ? 1 : -1;
-  return { rotate: side * (1.8 + (a - Math.floor(a)) * 2.2), x: side * (4 + (b - Math.floor(b)) * 10) };
+  // 아주 살짝만: 더미 모서리가 겨우 보일 정도로 (종이가 눈에 띄지 않고 작품에 시선이 가게)
+  return { rotate: side * (0.5 + (a - Math.floor(a)) * 0.9), x: side * (2 + (b - Math.floor(b)) * 4) };
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -93,6 +113,34 @@ export function SketchBook({ name, works }: Props) {
   const indexRef = useRef(0);
   const [index, setIndex] = useState(0);
   const [hint, setHint] = useState("넘겨 보세요");
+  // 처음에 작품 사진을 다 받을 때까지 가운데 로딩 표시 → 다 오면 종이 더미가 쌓이며 나타남
+  const [ready, setReady] = useState(works.length === 0);
+  useEffect(() => {
+    if (works.length === 0) return;
+    let alive = true;
+    let firstLoaded = false;
+    let softPassed = false;
+    const show = () => alive && setReady(true);
+    const first = preload(works[0]!, PHOTO_SIZES).then(() => {
+      firstLoaded = true;
+      if (softPassed) show();
+    });
+    Promise.all([
+      first,
+      ...works.slice(1).map((work) => preload(work, PHOTO_SIZES)),
+      ...works.map((work) => preload(work, THUMB_SIZES)),
+    ]).then(show);
+    const soft = setTimeout(() => {
+      softPassed = true;
+      if (firstLoaded) show();
+    }, SOFT_TIMEOUT);
+    const hard = setTimeout(show, HARD_TIMEOUT);
+    return () => {
+      alive = false;
+      clearTimeout(soft);
+      clearTimeout(hard);
+    };
+  }, [works]);
   // 크게 보기: 열려 있으면 보고 있는 작품 번호
   const [viewer, setViewer] = useState<number | null>(null);
   const viewerOpen = useRef(false);
@@ -142,7 +190,7 @@ export function SketchBook({ name, works }: Props) {
         const depth = clamp(d, 0, PILE_DEPTH);
         const { rotate, x } = jitter(i);
         sheet.style.transform =
-          `translate3d(${(x * t).toFixed(2)}px, ${(depth * 7).toFixed(2)}px, 0) ` +
+          `translate3d(${(x * t).toFixed(2)}px, ${(depth * 4).toFixed(2)}px, 0) ` +
           `rotate(${(rotate * t).toFixed(3)}deg)`;
       }
       sheet.style.setProperty("--depth", clamp(d, 0, PILE_DEPTH).toFixed(3));
@@ -486,17 +534,25 @@ export function SketchBook({ name, works }: Props) {
 
   /* ── 그리기 ── */
 
-  const label = index >= works.length ? "끝" : `${index + 1} / ${works.length}`;
 
   return (
-    <div ref={rootRef} className="book-page" style={{ "--pages": total } as CSSProperties}>
-      {/* 학생 이름 띠: 헤더 바로 아래. 아래 가장자리에 넘긴 만큼 차오르는 선 */}
+    <div ref={rootRef} className={`book-page ${ready ? "is-ready" : ""}`} style={{ "--pages": total } as CSSProperties}>
+      <div className={`page-loader ${ready ? "is-done" : ""}`} aria-hidden={ready || undefined}>
+        <BounceLoader size={44} label="작품을 불러오고 있어요" />
+      </div>
+      {/* 학생 이름 띠: 헤더 바로 아래, 로고와 같은 왼쪽 선에 맞춤. 아래 가장자리에 넘긴 만큼 차오르는 선 */}
       <div className="book-bar">
         <h1 className="book-name">{name}</h1>
-        <span className="book-count">
-          {/* 세로 화면은 지금 몇 번째인지, 가로 화면은 작품 수 (위치는 아래 버튼 사이에 따로 나옴) */}
-          <span className="book-count-position">{label}</span>
-          <span className="book-count-total">작품 {works.length}점</span>
+        {/* 지금 몇 번째인지 */}
+        <span className="book-count" aria-live="polite">
+          {index >= works.length ? (
+            "끝"
+          ) : (
+            <>
+              <b>{index + 1}</b>
+              <span> / {works.length}</span>
+            </>
+          )}
         </span>
         <span ref={progressRef} className="book-progress" aria-hidden />
       </div>
@@ -514,19 +570,24 @@ export function SketchBook({ name, works }: Props) {
               {works.map((work, i) => (
                 <Sheet key={work.id} index={i} total={total} sheetRefs={sheetRefs}>
                   {i >= index - 1 && i <= index + PILE_DEPTH ? (
-                    <WorkImage work={work} alt={`${name} 작품 ${i + 1}`} eager={i <= 1} onZoom={() => setViewer(i)} />
+                    <WorkImage work={work} alt={`${name} 작품 ${i + 1}`} eager={i <= PILE_DEPTH} onZoom={() => setViewer(i)} />
                   ) : null}
                 </Sheet>
               ))}
 
               <Sheet index={total - 1} total={total} sheetRefs={sheetRefs} className="is-end">
                 <div className="book-end">
-                  <button type="button" className="book-button" onClick={() => goTo(0)}>
-                    처음부터 보기
-                  </button>
-                  <Link href="/" className="book-button is-primary">
-                    모든 작품 보러가기
-                  </Link>
+                  <p className="book-end-title">
+                    <b>{name}</b>의 작품을 모두 봤어요
+                  </p>
+                  <div className="book-end-actions">
+                    <button type="button" className="book-link" onClick={() => goTo(0)}>
+                      처음부터 보기
+                    </button>
+                    <Link href="/" className="book-link">
+                      다른 작품 보기
+                    </Link>
+                  </div>
                 </div>
               </Sheet>
             </div>
@@ -552,7 +613,6 @@ export function SketchBook({ name, works }: Props) {
                   <path d="M15 5l-7 7 7 7" />
                 </svg>
               </button>
-              <span className="book-controls-label">{label}</span>
               <button
                 type="button"
                 className="book-arrow"
@@ -611,6 +671,8 @@ function Sheet({
         {
           zIndex: total - index,
           visibility: index > PILE_DEPTH ? "hidden" : undefined,
+          // 처음 나타날 때 맨 아래 장부터 차례로 쌓임 (맨 위 장이 마지막)
+          "--in": Math.max(0, PILE_DEPTH - index),
         } as CSSProperties
       }
     >
@@ -639,7 +701,7 @@ function WorkImage({ work, alt, eager, onZoom }: { work: Artwork; alt: string; e
         width={work.width}
         height={work.height}
         alt={alt}
-        sizes="(min-width: 1000px) 960px, 92vw"
+        sizes={PHOTO_SIZES}
         loading={eager ? "eager" : "lazy"}
         draggable={false}
         className="sheet-image"
@@ -742,7 +804,7 @@ function Thumb({ work }: { work: Artwork }) {
       width={work.width}
       height={work.height}
       alt=""
-      sizes="(orientation: landscape) and (min-width: 640px) 120px, 64px"
+      sizes={THUMB_SIZES}
       loading="lazy"
       draggable={false}
       className={loaded ? "is-loaded" : ""}
