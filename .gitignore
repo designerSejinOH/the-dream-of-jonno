@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+
+# admin 더미 데이터 (개발용, 배포 제외)
+client/public/dummy/
+
+# admin 배경 제거 모델 캐시
+admin/.cache/
+
+# admin 원본 이미지 보관함 (편집·화질 변경의 기준. 배포·커밋 제외)
+admin/.sources/

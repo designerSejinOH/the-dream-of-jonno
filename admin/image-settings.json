@@ -1,0 +1,10 @@
+{
+  "works": {
+    "maxSize": 2400,
+    "quality": 85
+  },
+  "stickers": {
+    "maxSize": 1200,
+    "quality": 90
+  }
+}

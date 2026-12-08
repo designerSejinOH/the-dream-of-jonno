@@ -1,17 +1,31 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { Layout } from "@/components";
 import { APP_INFO } from "@/config";
 import "@/styles/globals.css";
 
-export default function RootLayout({
+// SUIT 가변 폰트(100~900). next/font가 직접 호스팅하고 미리 불러와 글꼴이 늦게 바뀌는 깜빡임을 줄입니다.
+const suit = localFont({
+  src: "../../public/font/SUIT-Variable.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-suit",
+  fallback: ["-apple-system", "BlinkMacSystemFont", "Apple SD Gothic Neo", "Malgun Gothic", "sans-serif"],
+});
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={suit.variable}>
       <body className="antialiased">
-        <main className="relative min-h-dvh">{children}</main>
+        <Layout>{children}</Layout>
       </body>
+      <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ""} />
     </html>
   );
 }
@@ -28,10 +42,10 @@ export const metadata: Metadata = {
   generator: APP_INFO.name,
   applicationName: APP_INFO.name,
   keywords: APP_INFO.keywords,
-  alternates: { canonical: "/" },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    // 헤더가 흰색이라 홈 화면 앱에서도 상태 표시줄 글자가 보이도록 기본(흰 바탕·검은 글자)
+    statusBarStyle: "default",
     title: APP_INFO.title,
   },
   metadataBase: APP_INFO.url ? new URL(APP_INFO.url) : undefined,
@@ -47,10 +61,7 @@ export const metadata: Metadata = {
     title: APP_INFO.title,
     description: APP_INFO.description,
     locale: "ko_KR",
-    url: APP_INFO.url ? new URL(APP_INFO.url) : undefined,
-    images: {
-      url: "/icons/op-image.png",
-    },
+    images: APP_INFO.ogImage,
   },
   verification: {
     google: APP_INFO.google_site_verification,
@@ -93,6 +104,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#000000",
+  minimumScale: 1,
+  userScalable: false,
+  // 모바일 브라우저 주소창 색: 사이트 바탕과 같은 흰색
+  themeColor: "#ffffff",
   viewportFit: "cover",
 };

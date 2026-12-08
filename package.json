@@ -1,0 +1,10 @@
+{
+  "name": "the-dream-of-jonno",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:client": "npm --prefix client run dev",
+    "dev:admin": "npm --prefix admin run dev",
+    "setup": "npm --prefix client install && npm --prefix admin install"
+  }
+}
