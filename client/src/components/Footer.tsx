@@ -23,7 +23,7 @@ export const Footer = () => {
 
       <div
         className={classnames(
-          "w-full h-fit flex flex-col gap-8 md:gap-0 md:flex-row justify-start md:justify-between items-start md:items-center",
+          "w-full h-fit flex flex-col gap-8 md:gap-6 md:flex-row justify-start md:justify-between items-start md:items-end",
         )}
       >
         <div
