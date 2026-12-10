@@ -16,6 +16,14 @@ export const STUDENT_CLASS_LABELS: Record<StudentClass, string> = {
   printmaking: "판화",
 };
 
+/** 반을 구분하는 색 (컬러칩). admin의 CLASS_COLORS와 같은 색 */
+export const STUDENT_CLASS_COLORS: Record<StudentClass, string> = {
+  drawing: "#3b82f6",
+  woodworking: "#c2410c",
+  fabric: "#db2777",
+  printmaking: "#059669",
+};
+
 /** public 폴더 기준 경로와 원본 크기. 예: /students/minji/sticker-1a2b3c4d.webp */
 export type ImageAsset = {
   src: string;

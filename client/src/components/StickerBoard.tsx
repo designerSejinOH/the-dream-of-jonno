@@ -15,11 +15,13 @@ import {
 } from "@/lib/board-settings";
 import { decodeMask, layoutStickers, type LayoutInput } from "@/lib/sticker-layout";
 import { bakeSticker, loadStickerImage, needsRebake, type BakedSticker } from "@/lib/sticker-bake";
-import type { StickerAsset } from "@/types/student";
+import { STUDENT_CLASS_COLORS, STUDENT_CLASS_LABELS, type StickerAsset, type StudentClass } from "@/types/student";
 
 export type BoardStudent = {
   slug: string;
   name: string;
+  /** 반 (드로잉·목공·패브릭·판화) */
+  group: StudentClass;
   sticker: StickerAsset;
 };
 
@@ -106,6 +108,10 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
     };
   }, []);
 
+  // 반 표시(컬러칩 + 반 이름): 이름을 위쪽에 한 번 쓸 때 이름 바로 뒤에 (테두리 반복이면 둘레가 이름으로 차 있어 안 붙임)
+  const showTag = settings.classTag && settings.nameMode === "once";
+  const tagSize = Math.round(settings.nameSize * 0.88 * 2) / 2;
+
   const inputs = useMemo<LayoutInput[]>(
     () =>
       students.map((student) => ({
@@ -113,9 +119,12 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
         aspect: student.sticker.width / student.sticker.height,
         mask: decodeMask(student.sticker.mask),
         // 이름 폭(대략): 한글 한 글자 ≈ 글자 크기. 글꼴 로딩을 기다리지 않아 배치가 다시 바뀌지 않음
-        textWidth: [...student.name].length * settings.nameSize * 1.02,
+        // 이름 뒤에 반(컬러칩 + 반 이름)이 붙으면 그만큼 더 길게 자리를 잡음
+        textWidth:
+          [...student.name].length * settings.nameSize * 1.02 +
+          (showTag ? ([...(STUDENT_CLASS_LABELS[student.group] ?? "")].length + 2.2) * tagSize * 1.02 : 0),
       })),
-    [students, settings.nameSize],
+    [students, settings.nameSize, showTag, tagSize],
   );
 
   const { sizeScale, sizeVariance, sizeMin, sizeMax, gap, maxTilt, nameMode, nameOffset, nameSize, outline, shadow } = settings;
@@ -362,6 +371,19 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
                         ) : (
                           <textPath href={`#name-path-${item.id}`} startOffset={item.textTopOffset} textAnchor="middle">
                             {label}
+                            {/* 이름 바로 뒤에: 반 컬러칩 + 반 이름 (조금 작고 옅게) */}
+                            {showTag && STUDENT_CLASS_LABELS[student.group] ? (
+                              <>
+                                {"\u00a0\u00a0"}
+                                <tspan className="sticker-tag-chip" fontSize={tagSize * 0.8} style={{ fill: STUDENT_CLASS_COLORS[student.group] }}>
+                                  ●
+                                </tspan>
+                                <tspan className="sticker-tag" fontSize={tagSize} fontWeight={600}>
+                                  {"\u00a0"}
+                                  {STUDENT_CLASS_LABELS[student.group]}
+                                </tspan>
+                              </>
+                            ) : null}
                           </textPath>
                         )}
                       </text>
@@ -568,6 +590,16 @@ function DevPanel({
                 ]}
                 onChange={(v) => set("nameOnHover", v === "hover")}
               />
+              <Field label="반 표시" hint={settings.nameMode === "once" ? "이름 옆" : "이름 '한 번'일 때만"}>
+                <Segmented
+                  value={settings.classTag ? "on" : "off"}
+                  options={[
+                    ["on", "컬러칩 + 반"],
+                    ["off", "끔"],
+                  ]}
+                  onChange={(v) => set("classTag", v === "on")}
+                />
+              </Field>
               {settings.nameMode === "repeat" ? (
                 <>
                   <Slider label="반복 양 (이름 개수)" value={settings.nameRepeat} min={0.1} max={1} step={0.05} format={(v) => (v >= 0.99 ? "빽빽하게" : `${Math.round(v * 100)}% · 간격 넓게`)} onChange={(v) => set("nameRepeat", v)} />

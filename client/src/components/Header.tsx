@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import dreamJongno from "../../public/logo/dream-jongno.png";
 import dreamWord from "../../public/logo/dream-word.png";
 import dreamStudio from "../../public/logo/dream-studio.png";
+import jongnoFoundation from "../../public/logo/jongno-foundation.png";
 
 /**
  * 모든 페이지 위쪽에 붙는 헤더. 스티커 보드와 같은 좌우 여백을 씁니다.
@@ -25,19 +26,19 @@ export function Header() {
           className="home-link flex min-w-0 items-center gap-2 sm:gap-3"
         >
           <Image
-            src={dreamStudio}
-            alt="꿈의 스튜디오 Dream Studio"
+            src={jongnoFoundation}
+            alt="종로문화재단"
             sizes="200px"
             preload
             className="home-link-studio h-[26px] w-auto sm:h-12"
           />
-          <span className="h-5 w-px bg-zinc-200 sm:h-8" aria-hidden />
+          <span className="h-5 w-px -ml-1.5 bg-zinc-200 sm:h-8" aria-hidden />
           <Image
             src={dreamJongno}
             alt="꿈의 스튜디오 종로 · 관찰의 언어"
             sizes="64px"
             preload
-            className="home-link-round h-[30px] w-auto sm:h-14"
+            className="home-link-round h-[30px] w-auto sm:h-12"
           />
         </Link>
         <Link
@@ -58,7 +59,7 @@ export function Header() {
             <i />
             <i />
           </span>
-          <span className="about-button-label">사업 소개</span>
+          <span className="about-button-label">스튜디오 소개</span>
         </Link>
       </div>
     </header>

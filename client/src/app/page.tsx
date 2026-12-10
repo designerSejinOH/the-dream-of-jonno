@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   // 메인에는 작품 목록이 필요 없으므로 스티커 정보만 넘깁니다.
-  const students = getStudents().map(({ slug, name, sticker }) => ({ slug, name, sticker }));
+  const students = getStudents().map(({ slug, name, class: group, sticker }) => ({ slug, name, group, sticker }));
 
   if (students.length === 0) {
     return (

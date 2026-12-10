@@ -49,5 +49,5 @@ export default async function StudentPage({
 
   // 화면에 필요한 값만 넘깁니다 (편집 정보 등은 빼고)
   const works = student.works.map(({ id, src, width, height }) => ({ id, src, width, height }));
-  return <SketchBook slug={student.slug} name={student.name} works={works} />;
+  return <SketchBook slug={student.slug} name={student.name} group={student.class} works={works} />;
 }

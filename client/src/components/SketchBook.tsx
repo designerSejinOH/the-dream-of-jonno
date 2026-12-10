@@ -4,7 +4,7 @@ import { useDrag } from "@use-gesture/react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import type { Artwork } from "@/types/student";
+import { STUDENT_CLASS_COLORS, STUDENT_CLASS_LABELS, type Artwork, type StudentClass } from "@/types/student";
 import { ImageViewer } from "./ImageViewer";
 import { BounceLoader } from "./BounceLoader";
 
@@ -27,6 +27,8 @@ import { BounceLoader } from "./BounceLoader";
 type Props = {
   slug: string;
   name: string;
+  /** 반 (이름 옆에 컬러칩 + 반 이름) */
+  group?: StudentClass;
   works: Artwork[];
 };
 
@@ -101,7 +103,7 @@ function jitter(index: number) {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export function SketchBook({ name, works }: Props) {
+export function SketchBook({ name, group, works }: Props) {
   const total = works.length + 1; // 작품들 + 마지막 장
   const rootRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -407,24 +409,30 @@ export function SketchBook({ name, works }: Props) {
 
   // 휠·트랙패드
   // - 마우스 휠 한 칸 = 한 장
-  // - 트랙패드(잘게 들어오는 스크롤)는 손가락을 따라 넘어가다가, 손을 떼면 가까운 장으로 안착. 한 번에 최대 한 장
+  // - 트랙패드: 손가락을 따라 넘어가다가 0.25장만큼 밀면 그 자리에서 바로 한 장 넘김 (관성이 끝나길 기다리지 않음)
+  //   덜 밀고 손을 떼면 가까운 장으로 안착.
+  // - 넘긴 뒤 이어지는 관성 꼬리(점점 작아지는 입력)는 무시하고, 다시 커지는 입력 = 새 스와이프로 보고 바로 다음 장
   useEffect(() => {
-    let gestureEnd = 0; // 이 시각 전에 들어오면 같은 제스처
-    let gesture: { from: number; kind: "notch" | "pad" } | null = null;
+    /** 트랙패드로 이만큼(장) 밀면 바로 넘김 */
+    const COMMIT = 0.25;
+    /** 입력이 이만큼(ms) 끊기면 다른 제스처 */
+    const GAP = 140;
+
+    let mode: "idle" | "notch" | "pad" | "tail" = "idle";
+    let from = 0;
+    let last = 0; // 마지막 입력 시각
     let notchLock = 0;
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
-    // 안착 직후 같은 방향으로 이어지는 관성 꼬리는 새 제스처로 치지 않음 (한 번 튕김 = 한 장)
-    let cooldownUntil = 0;
-    let cooldownDirection = 0;
+    // 관성 꼬리
+    let tailSign = 0;
+    let tailAbs = 0;
+    let rising = 0;
 
     const settle = () => {
-      if (!gesture || gesture.kind !== "pad") return;
-      const moved = engine.current.target - gesture.from;
-      const page = moved > 0.15 ? gesture.from + 1 : moved < -0.15 ? gesture.from - 1 : gesture.from;
-      cooldownDirection = Math.sign(moved);
-      cooldownUntil = performance.now() + 300;
-      gesture = null;
-      goTo(page);
+      if (mode !== "pad") return;
+      const moved = engine.current.target - from;
+      mode = "idle";
+      goTo(moved > 0.15 ? from + 1 : moved < -0.15 ? from - 1 : from);
     };
 
     const onWheel = (event: WheelEvent) => {
@@ -436,35 +444,58 @@ export function SketchBook({ name, works }: Props) {
       const { step } = metrics.current;
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
       if (delta === 0) return;
+      const sign = Math.sign(delta);
+      const abs = Math.abs(delta);
+      const gap = now - last;
+      last = now;
 
-      if (!gesture && now < cooldownUntil && Math.sign(delta) === cooldownDirection) {
-        cooldownUntil = now + 300; // 관성이 이어지는 동안 계속 무시
-        return;
+      // 넘긴 뒤의 관성 꼬리: 같은 방향으로 점점 작아지는 동안은 무시.
+      // 끊기거나, 방향이 바뀌거나, 두 번 연달아 커지면(손가락이 다시 밂) 새 제스처
+      if (mode === "tail") {
+        if (gap > GAP || sign !== tailSign) {
+          mode = "idle";
+        } else {
+          rising = abs > tailAbs * 1.25 + 1.5 ? rising + 1 : 0;
+          tailAbs = abs;
+          if (rising >= 2 && abs >= 4) mode = "idle";
+          else return;
+        }
       }
-      if (!gesture || now > gestureEnd) {
+
+      if (mode === "idle" || gap > GAP) {
         // 새 제스처: 첫 입력이 크면(또는 줄 단위면) 마우스 휠로 봄
-        const notch = event.deltaMode !== 0 || Math.abs(delta) >= 50;
-        gesture = { from: currentPage(), kind: notch ? "notch" : "pad" };
+        const notch = event.deltaMode !== 0 || abs >= 50;
+        mode = notch ? "notch" : "pad";
+        from = currentPage();
         if (!engine.current.running) engine.current.target = scrollPos() / step;
       }
-      gestureEnd = now + 180;
 
-      if (gesture.kind === "notch") {
-        // 휠을 계속 굴리면 한 칸씩 이어서. 트랙패드 관성처럼 잘게 따라오는 입력은 무시
-        if (Math.abs(delta) < 50 || now < notchLock) return;
+      if (mode === "notch") {
+        // 휠을 계속 굴리면 한 칸씩 이어서. 잘게 따라오는 입력은 무시
+        if (abs < 50 || now < notchLock) return;
         notchLock = now + 260;
-        goTo(currentPage() + Math.sign(delta));
+        goTo(currentPage() + sign);
         return;
       }
 
       const e = engine.current;
-      const lo = Math.max(0, gesture.from - 1);
-      const hi = Math.min(total - 1, gesture.from + 1);
+      const lo = Math.max(0, from - 1);
+      const hi = Math.min(total - 1, from + 1);
       e.target = clamp(e.target + delta / step, lo, hi);
+      const moved = e.target - from;
+      clearTimeout(settleTimer);
+      if (Math.abs(moved) >= COMMIT && from + Math.sign(moved) >= 0 && from + Math.sign(moved) <= total - 1) {
+        // 충분히 밀었음 → 바로 넘김. 이어지는 관성은 꼬리로 흘려보냄
+        mode = "tail";
+        tailSign = sign;
+        tailAbs = abs;
+        rising = 0;
+        goTo(from + Math.sign(moved));
+        return;
+      }
       e.hold = true; // 손가락이 움직이는 동안은 멈춰도 스냅하지 않음
       drive(0.07);
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(settle, 140);
+      settleTimer = setTimeout(settle, GAP);
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
@@ -542,7 +573,15 @@ export function SketchBook({ name, works }: Props) {
       </div>
       {/* 학생 이름 띠: 헤더 바로 아래, 로고와 같은 왼쪽 선에 맞춤. 아래 가장자리에 넘긴 만큼 차오르는 선 */}
       <div className="book-bar">
-        <h1 className="book-name">{name}</h1>
+        <div className="book-title">
+          <h1 className="book-name">{name}</h1>
+          {group && STUDENT_CLASS_LABELS[group] ? (
+            <span className="book-class">
+              <i style={{ background: STUDENT_CLASS_COLORS[group] }} aria-hidden />
+              {STUDENT_CLASS_LABELS[group]}
+            </span>
+          ) : null}
+        </div>
         {/* 지금 몇 번째인지 */}
         <span className="book-count" aria-live="polite">
           {index >= works.length ? (

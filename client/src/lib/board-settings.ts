@@ -31,6 +31,8 @@ export type BoardSettings = {
   nameSize: number;
   /** 이름 글자 굵기 */
   nameWeight: number;
+  /** 이름 옆에 반 컬러칩 + 반 이름. 이름을 "한 번"으로 쓸 때만 */
+  classTag: boolean;
   /** 테두리 반복일 때 이름 개수 비율: 1 = 빽빽하게, 0.3 = 30%만 → 이름 사이가 넓게 벌어져 둘레에 고르게 */
   nameRepeat: number;
 
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: BoardSettings = {
   nameSize: 11,
   nameWeight: 600,
   nameRepeat: 1,
+  classTag: true,
   outline: 0,
   shadow: 0.5,
   hover: "lift",
@@ -86,6 +89,7 @@ export function resolveSettings(input: Partial<Record<keyof BoardSettings, unkno
     nameSize: num(input.nameSize, d.nameSize, 6, 32),
     nameWeight: num(input.nameWeight, d.nameWeight, 100, 900),
     nameRepeat: num(input.nameRepeat, d.nameRepeat, 0.1, 1),
+    classTag: typeof input.classTag === "boolean" ? input.classTag : d.classTag,
     outline: num(input.outline, d.outline, 0, 24),
     shadow: num(input.shadow, d.shadow, 0, 1),
     hover: pick(input.hover, ["none", "lift", "wiggle"] as const, d.hover),
