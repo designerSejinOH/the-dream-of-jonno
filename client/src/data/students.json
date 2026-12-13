@@ -1535,13 +1535,13 @@
     "slug": "kim-dogyeom",
     "class": "fabric",
     "sticker": {
-      "src": "/students/kim-dogyeom/sticker-67442ce3.webp",
-      "width": 1057,
-      "height": 811,
+      "src": "/students/kim-dogyeom/sticker-8959147b.webp",
+      "width": 947,
+      "height": 624,
       "mask": {
         "width": 64,
-        "height": 49,
-        "data": "AAAAAAOAAAAAAAAA/+AAAAAAAB///AAAAAAH////AAAAAP/////gAAA///////gAB////////AD////////+AP////////4A/////////wD/////////gP////////+A/////////4D/////////wP/////////Af////////+B/////////4H/////////gf////////+B/////////8H/////////wf/////////B/////////8H/////////wf/////////B/////////+H/////////4f/////////h/////////+H/////////4f/////////h/////////+D/////////8H/////////8H/////////wP////////4Af///////8AA///////+AAB///////gAAD//////wAAAD/////4AAAAH////8AAAAAP///+AAAAAAf///AAAAAAA///gAAAAAAB//wAAAAAAAB/4AAAAAAAAD8AAAAAAAAAGAAAAAAA="
+        "height": 42,
+        "data": "AADgAAAAAAAAAbAAAAAAAAABnAAAAAAAAADOAAAAAAAAAH8AAAAA8AAAPxAAAP/4AAAPn/////gAAAP/////+AAAAf/////8AAAA//////wAAAD//////AAAAf/////8AAD///////wAA/x//////AAHAH/////8AAwAf/////wAEAB//////gAgAH/////+AGAAf/////4AQAB//////gBAAH/////+AMAAf/////4AwAB//////gDAAH/////+AfgAf/////4D/AB//////gf+AH/////+D/8Af/////8f/4B//////3//gH//////f/8Af////////wB//////P//AD/////8//8AAAAAAAB//wAAAAAAAD//AAAAAAAAP/4AAAAAAAAf/AAAAAAAAB/8AAAAAAAAD/AAAAAAAAAH4AAAAAAAAAOAAAAAAAAA"
       }
     },
     "works": [
@@ -1601,20 +1601,20 @@
       }
     ],
     "createdAt": "2026-12-08T02:34:12.235Z",
-    "updatedAt": "2026-12-08T02:34:12.235Z"
+    "updatedAt": "2026-12-13T07:31:34.290Z"
   },
   {
     "name": "김시찬",
     "slug": "kim-sichan",
     "class": "fabric",
     "sticker": {
-      "src": "/students/kim-sichan/sticker-52101912.webp",
-      "width": 848,
-      "height": 1200,
+      "src": "/students/kim-sichan/sticker-eefcaef7.webp",
+      "width": 903,
+      "height": 800,
       "mask": {
-        "width": 45,
-        "height": 64,
-        "data": "AAAAAA/wAIEAAH/ADhwAA/4A8GCAH////////3//////+///////H//////4///////H//////4///////H//////4///////H//////4///////H//////4///////H//////4///////H//////4///////H//////4///////H//////4///////H//////4///////H//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f//////D//////4f/////+D//////wf/////+B//////AB/////gAB////wAAB///wAAAB//4AAAAA/4AAAAAAYAAA"
+        "width": 64,
+        "height": 57,
+        "data": "AAAAAQAAAAAAAAAB+AAAAAAAAAH4AAAAAAAAAfgAAAAAAAAB+AAAAAAAAAH4AAAAAAAAAfgAAAAAAAAB+AAAAAAAAAH4AAAAAAAAAfgAAAAAAAAB+AAAAAAAAAH4AAAAAAAAAfwAAAAAAAAA/AAAAAAAAAH///+AAAAB/////4AA////////gAD///////+AAP///////4AA////////gAD///////+AAP///////4AA////////gAD///////+AAP///////4AA////////gAD///////+AAP///////4AA////////gAD////////AAP///////8AA////////wAD////////AAP///////8AA////////wAD////////AAP///////8AA////////wAD////////AAP///////8AA////////wAD////////AAf///////8AB////////wAH////////AAP///////8AA////////4AD////////gAP///////+AA////////4AD////////gAP///////gAAf/////AAAAAAAH//wAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     },
     "works": [
@@ -1668,20 +1668,20 @@
       }
     ],
     "createdAt": "2026-12-08T02:36:49.443Z",
-    "updatedAt": "2026-12-08T02:37:13.111Z"
+    "updatedAt": "2026-12-13T07:30:00.172Z"
   },
   {
     "name": "김종명",
     "slug": "kim-jongmyeong",
     "class": "fabric",
     "sticker": {
-      "src": "/students/kim-jongmyeong/sticker-ec6e7b2d.webp",
-      "width": 536,
-      "height": 922,
+      "src": "/students/kim-jongmyeong/sticker-af360ca4.webp",
+      "width": 769,
+      "height": 460,
       "mask": {
-        "width": 37,
-        "height": 64,
-        "data": "AAABAAAAAf4AAAB/+AAAB//AAAA//AAAAf/0AABv//Af////4P////8H////+D/////B/////w/////+f/////P/////n/////z/////5/////w/////4f////8P/////H/////j/////5/////8//////P/////3/////7/////9/////+//////f/////v/////3/////z/////5/////4/////8f////8f////+P/////H/////D/////g/////wf////4P////8H////8D////+B/////A/////gf////wH////4D////8A///wAAf/w+AAAHwfwAAD4/4AAB+/8AAA/f+AAAf//gAAP//wAAP//4AAA//4AAAf/AAAAP/gAAAD/gAA="
+        "width": 64,
+        "height": 38,
+        "data": "AAAAGf////wAAA///////AA////////8AD////////wAP////////AA////////8AD////////wAP////////AA////////8AD////////4AP////////AA////////8AD////////wAP////////AA////////8AD////////wAP////////AA////////8AD////////4Af////////gH////////+A/////////4Gn////////g0f///////+GR////////4yH////////mIf///////+RB////////6MH////////5gf////////8B////////8AH////////wAf///////+AB////////8AH////////wAf////////AB////////4AH//+AAAAAA=="
       }
     },
     "works": [
@@ -1741,20 +1741,20 @@
       }
     ],
     "createdAt": "2026-12-08T02:39:53.123Z",
-    "updatedAt": "2026-12-08T02:39:53.123Z"
+    "updatedAt": "2026-12-13T07:36:27.555Z"
   },
   {
     "name": "박목하",
     "slug": "park-mokha",
     "class": "fabric",
     "sticker": {
-      "src": "/students/park-mokha/sticker-1c10d9ae.webp",
-      "width": 1037,
-      "height": 959,
+      "src": "/students/park-mokha/sticker-fa5aecae.webp",
+      "width": 810,
+      "height": 801,
       "mask": {
         "width": 64,
-        "height": 59,
-        "data": "AAAYAAAAAAAAABwAAAAAAAAAHAAAAAAAAAAeAAAAAAAAAB4AAAAAAAAADwAAAAAAAAAP/8AAAAAAAf//4AAAAAAB///AAAAAAAP//8AAAAAAD///+AAAAAAP////AAAAAB/////AAAAAP////+AAAAD/////8AAAAf/////4AAAD//////wAAA///////AAAH//////+AAAf//////4AAD///////gAAP///////AAA///////8AAH///////wAAf///////AAB///////8AAH///////zwAf///////fgB///////5/AH///////v+Af//////+/4B///////x/gD///////H+AP//////4/4A///////D/gB//////wH+AD//////wf4AD////////gAH///////+AB////////4Af////////gD////////+Af////////4B/////////wP/////////g//////////D/////////+D/////////8B/////////4A/////////wA/////////AAf///////8AAP///////gAAH//////8AAAD//////AAAAD/////wAAAAA////4AAAAAAH//8AAAAAAAA/+AAA=="
+        "height": 63,
+        "data": "AAAAAAAH8AAAAADf///wAAD///////IAAP//////8AAf///////wAH////////AAf///////8AB////////wAH////////AAf///////+AB////////4AHD///////gAAP//////+AAA///////4AAD///////gAAP//////+AAAf//////4AAB///////gAAH//////+AAAf//////4AAB///////gAAH///////AAAf//////4AAB///////gAAH//////+AAAf//////4AAB///////gAAH//////+AAAf//////4AAB///////gAAH//////+AAAf//////4AAB///////gAAH//////+AAAf//////4AAB///////gAAH//////+AAAf//////4AAB///////gAAH//////+AAAf//////4AAB///////gAAH///////AAAf//////8AAB///////wAAH///////AAAf//////8AAB///////wAAH///////AAAf//////8AAB///////wAAH///////AAAP//////8AAA///////wAAD///////AAAP//////8AAA///////wAAAf/+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     },
     "works": [
@@ -1802,20 +1802,20 @@
       }
     ],
     "createdAt": "2026-12-08T02:42:46.227Z",
-    "updatedAt": "2026-12-08T02:42:46.227Z"
+    "updatedAt": "2026-12-13T07:32:17.520Z"
   },
   {
     "name": "박정윤",
     "slug": "park-jeongyun",
     "class": "fabric",
     "sticker": {
-      "src": "/students/park-jeongyun/sticker-f6410dd1.webp",
-      "width": 943,
-      "height": 814,
+      "src": "/students/park-jeongyun/sticker-88f8ede2.webp",
+      "width": 815,
+      "height": 465,
       "mask": {
         "width": 64,
-        "height": 55,
-        "data": "AAAAB/4AAAAAAAH///8AAAAAP////8AAAAH/////8AAAD//////4AAAf//////gAAH///////AAB///////+AAP///////8AA////////wAH////////gA/////////AD////////8Af////////4B/////////wP/////////g/////////+D/////////8P/////////x//////////H/////////+f/////////7//////////v/////////////////////////////////////////////////////////////////////////+//////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////j/////////+P/////////4//////////j/////////+P/////////w//////////D/////////8H/////////wf////////+A/////////wB////////+AH////////wAH///////8AAH///////AAAD//////wAAAB/////4AAAAAP///wAAA="
+        "height": 37,
+        "data": "AAADAAAAAAAAAAeBAAAAAAAAD8fAAAAAAAAf//AAAAAAH////////vA////////+//////////7//////////v/////////+//////////7//////////v/////////+AH////////4Af////////gA////////+AD////////4AP////////gA////////+AD////////4AP////////gA////////+AD////////8AP////////wA/////////AD////////8AP////////wA/////////AD////////8AP////////wA/////////AD////////8AP////////wA/////////AD////////8AP///+AAAAAAAAAAAAAAAAAAAAAAAAAA="
       }
     },
     "works": [
@@ -1887,20 +1887,20 @@
       }
     ],
     "createdAt": "2026-12-08T03:08:13.676Z",
-    "updatedAt": "2026-12-08T03:08:13.676Z"
+    "updatedAt": "2026-12-13T07:37:08.174Z"
   },
   {
     "name": "신윤하",
     "slug": "shin-yunha",
     "class": "fabric",
     "sticker": {
-      "src": "/students/shin-yunha/sticker-0f0c0143.webp",
-      "width": 1200,
-      "height": 962,
+      "src": "/students/shin-yunha/sticker-3712f992.webp",
+      "width": 1025,
+      "height": 691,
       "mask": {
         "width": 64,
-        "height": 51,
-        "data": "AAAAAAAf/AAAAAf////+AB////////4AP////////wB/////////wP/////////A/////////8D/////////wH/////////Af////////8B/////////wH/////////gf////////+B/////////8H/////////wf/////////B/////////8D/////////+P/////////4//////////j/////////+f/////////w/////////+D/////////4f/////////x//////////P/////////8//////////z//////////P/////////8//////////7//////////n/////////+f/////////5//////////H/////////8f/////////w//////////D/////////8P/////////4//////////j/////////+H/////////4f/////////h/////////+D/////////4P////////gAf//////gAAA/////gAAAAD///AAAAAAAM+AAAAAAAA"
+        "height": 43,
+        "data": "AADAAAAAAAAAA8AAAAAAAAAHwAAAAAAAAB+AAAAAAAAAP4AAAAAAAAD/gAAAAAAAAf+AAAAAAAAD/4AAAAAAAAf/gAAAAAAAD/+AAAAAAAAf//8AAAAAAD///wAAAAAAf///AAAAAAB///4AAAAAAP///gAAAAAA////4AAAAAD////gAAAAAP///+AAAB/g//////////5//////////3//////////f/////////9//////////3//////////Pj////////84P////////wA//7//////AB//P/////8AHH4//////wAAfD//////AAA4P/////8AADg//////wAAED//////AAAAP/////8AAAA//////wAAAD//////AAAAP/////8AAAA//////wAAAD//////AAAAP/////8AAAAP/////wAAAAAB///+AAAAAAAAAHw="
       }
     },
     "works": [
@@ -1966,20 +1966,20 @@
       }
     ],
     "createdAt": "2026-12-08T03:11:21.983Z",
-    "updatedAt": "2026-12-08T03:11:21.983Z"
+    "updatedAt": "2026-12-13T07:33:02.116Z"
   },
   {
     "name": "이한",
     "slug": "lee-han",
     "class": "fabric",
     "sticker": {
-      "src": "/students/lee-han/sticker-2aa7140f.webp",
-      "width": 1200,
-      "height": 966,
+      "src": "/students/lee-han/sticker-bf29738f.webp",
+      "width": 799,
+      "height": 700,
       "mask": {
         "width": 64,
-        "height": 52,
-        "data": "AAAAAAAAADAAAAAAA///8B/////////wH/////////Af////////8D/////////wP/////////A/////////8D/////////4P/////////h//////////H/////////8//////////7//////////v/////////+//////////7//////////v/////////+//////////7//////////v/////////+//////////////////////////////////////////////////////////////////////////////////////////////////////////9//////////3//////////f/////////9//////////3/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+P/////////4//////////j/////////+P//AAAAAAAA="
+        "height": 56,
+        "data": "fgAAAAAAAADzAAAAAAAAAMGAAAAAAAAAgIAAAAAAAACAgAAAAAAAAGDAAAAAAAAAeOAAAAAAAAAf///////8AA////////wAA////////AAA///////8AAA///////4AAA///////4AAD//////+AAAP//////4AAA///////gAAD//////+AAAP//////4AAA///////gAAD//////+AAAP//////4AAA///////gAAD//////+AAAP//////4AAA///////wAAD//////+AAAP//////4AAA///////gAAD//////+AAAP//////8AAA///////wAAD///////AAAP//////8AAA///////wAAD///////AAAP//////8AAA///////wAAD///////AAAP//////8AAA///////wAAD///////AAAP//////8AAA///////wAAD///////AAAP//////8AAAf//////wAAB///////AAAH//////8AAAf//////wAAB///////AAAH//////8AAAf//////wAAB//////wAAAH/AAf//AAAAMAAAAAAAAAAAAAAAAAAA=="
       }
     },
     "works": [
@@ -2045,20 +2045,20 @@
       }
     ],
     "createdAt": "2026-12-08T03:13:37.423Z",
-    "updatedAt": "2026-12-08T03:13:37.423Z"
+    "updatedAt": "2026-12-13T07:33:51.818Z"
   },
   {
     "name": "이태훈",
     "slug": "lee-taehun",
     "class": "fabric",
     "sticker": {
-      "src": "/students/lee-taehun/sticker-6a86e0c0.webp",
-      "width": 1200,
-      "height": 1101,
+      "src": "/students/lee-taehun/sticker-8fde366d.webp",
+      "width": 856,
+      "height": 499,
       "mask": {
         "width": 64,
-        "height": 59,
-        "data": "AAAAAAQAAAAAAAAAD8AAAAAAAAAP4AAAAAAAAAfgAAAAAAAAA+AAAAAAAAAD4AAAAAAAAA/gAAAAAAAAH+AAAAAAAAAP//+AD////////4AP////////gA////////+AD////////4AP////////gA////////+AD////////4AP////////gA////////+AD////////4AP////////gA////////+AD////////4AP////////gA/////////AD////////+AP////////4A/////////gD/////////gP/////////A/////////mD////////+MP/////////w//////////D/////////8P/////////g/////////8D/////////wH////////+Af////////4B/////////gH////////+Af////////4B/////////gH////////+Af////////4D/////////gP////////+A/////////4H/////////gf////////+B/////////4P/////////g/////////+H/////////wf/////////x/////////+P/////////4//////////gf///////+AA=="
+        "height": 37,
+        "data": "AAAIAAAAAAAAAB4AAAAAAAAAP8AAAAAAAAAf4AAAAAAAAAf3/////AAAA//////8AAAB//////wAAAH//////AAAAf/////8AAAB//////wAIAH//////AP4Af/////8D/wB//////wf/3///////H/////////8f/+B//////z//4H//////P//gf/////8//+B//////z//wD//////H//AP/////8f/4A//////w/+AD//////B/4AP/////8B/gA//////wH+AD//////gPwAP/////+A/AA//////4AwAD//////gAAAP/////+AAAA//////4AAAD//////gAAAP/////+AAAAf/////4AAAA//////gAAAAAAAABwAAAAAAAAAAA="
       }
     },
     "works": [
@@ -2124,7 +2124,7 @@
       }
     ],
     "createdAt": "2026-12-08T03:16:10.512Z",
-    "updatedAt": "2026-12-08T03:16:10.512Z"
+    "updatedAt": "2026-12-13T07:36:19.201Z"
   },
   {
     "name": "김명주",
