@@ -2125,5 +2125,975 @@
     ],
     "createdAt": "2026-12-08T03:16:10.512Z",
     "updatedAt": "2026-12-08T03:16:10.512Z"
+  },
+  {
+    "name": "김명주",
+    "slug": "kim-myeongju",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/kim-myeongju/sticker-042e3078.webp",
+      "width": 1200,
+      "height": 954,
+      "mask": {
+        "width": 64,
+        "height": 51,
+        "data": "AAB/8AAAAAAAAP///gAAAAAH/////+AAAAf/////4AAAB//////gAAAH/////+AAAAf/////4AAAB//////gAAAH/////+AAAAf/////4AAAB//////gAAAH/////+AAAAf/////4AAAB//////gAAP////////gB////////+AH////////4Af////////gB////////+AP////////4A/////////wD/////////AP////////8A/////////wH/////////Af////////8B/////////4H/////////gf////////+D/////////4P/////////g//////////D/////////8P/////////x//////////H/////////8f/////////5//////////n/////////+//////////7//////////v//////////////////////////////////////////f/////////5//////////n/////////+f/////////5//////////n/////////+"
+      }
+    },
+    "works": [
+      {
+        "id": "ea2975ca",
+        "src": "/students/kim-myeongju/works/ea2975ca.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "2c653510",
+        "src": "/students/kim-myeongju/works/2c653510.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "64f42a75",
+        "src": "/students/kim-myeongju/works/64f42a75.webp",
+        "width": 1581,
+        "height": 2400
+      },
+      {
+        "id": "98dc04bb",
+        "src": "/students/kim-myeongju/works/98dc04bb.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "64e0547e",
+        "src": "/students/kim-myeongju/works/64e0547e.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "5ed04748",
+        "src": "/students/kim-myeongju/works/5ed04748.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "870e94aa",
+        "src": "/students/kim-myeongju/works/870e94aa.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "ffba8c07",
+        "src": "/students/kim-myeongju/works/ffba8c07.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "838dd925",
+        "src": "/students/kim-myeongju/works/838dd925.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "7a23f113",
+        "src": "/students/kim-myeongju/works/7a23f113.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "b008828f",
+        "src": "/students/kim-myeongju/works/b008828f.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "8998afa3",
+        "src": "/students/kim-myeongju/works/8998afa3.webp",
+        "width": 1543,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T06:44:09.998Z",
+    "updatedAt": "2026-12-13T07:01:44.443Z"
+  },
+  {
+    "name": "김이현",
+    "slug": "kim-ihyeon",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/kim-ihyeon/sticker-908c0c1c.webp",
+      "width": 832,
+      "height": 787,
+      "mask": {
+        "width": 64,
+        "height": 61,
+        "data": "AA///AAAAAAAD//////AAAA//////+AAAD//////4AAAP//////gAAA//////+AAAD//////4AAAf//////gAAB//////+AAAH//////4AAAf//////gAAB//////+AAAH//////4AAAf//////gAAB//////+AAAH//////4AAAf//////gAAB//////+AAAH////////Af////////8B/////////wH/////////gf////////+D/////////4P/////////g/////////+D/////////4P/////////g/////////+D/////////4P/////////g//////////D/////////8P/////////w//////////D/////////8f/////////x//////////H/////////8f/////////x//////////H/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////7//////////v/////////////////////////////////////////////////////////////////////////+//////////5//////////n/////////8P/////////g="
+      }
+    },
+    "works": [
+      {
+        "id": "4326925a",
+        "src": "/students/kim-ihyeon/works/4326925a.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "8bd0425a",
+        "src": "/students/kim-ihyeon/works/8bd0425a.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "03599e26",
+        "src": "/students/kim-ihyeon/works/03599e26.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "b0de7241",
+        "src": "/students/kim-ihyeon/works/b0de7241.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "30e597da",
+        "src": "/students/kim-ihyeon/works/30e597da.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "a8699a00",
+        "src": "/students/kim-ihyeon/works/a8699a00.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "690a1997",
+        "src": "/students/kim-ihyeon/works/690a1997.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "f851a794",
+        "src": "/students/kim-ihyeon/works/f851a794.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "699acb8b",
+        "src": "/students/kim-ihyeon/works/699acb8b.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "65ee165e",
+        "src": "/students/kim-ihyeon/works/65ee165e.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d3d0b9ec",
+        "src": "/students/kim-ihyeon/works/d3d0b9ec.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d77f4e7c",
+        "src": "/students/kim-ihyeon/works/d77f4e7c.webp",
+        "width": 1543,
+        "height": 2400
+      },
+      {
+        "id": "ae36fcb3",
+        "src": "/students/kim-ihyeon/works/ae36fcb3.webp",
+        "width": 1601,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:02:49.503Z",
+    "updatedAt": "2026-12-13T07:03:47.250Z"
+  },
+  {
+    "name": "배연우",
+    "slug": "bae-yeonu",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/bae-yeonu/sticker-484b5db5.webp",
+      "width": 795,
+      "height": 794,
+      "mask": {
+        "width": 64,
+        "height": 64,
+        "data": "AB8AAAAAAAAA//////4AAAD//////gAAAP/////+AAAA///////AAAD//////8AAAP//////wAAA///////AAAD//////8AAAP//////wAAA///////AAAD//////8AAAP//////wAAA///////AAAD//////8AAAP//////wAAA///////AAAH//////4AAAf//////gAAB//////+AAD///////4AAP/////////g/////////+D/////////4P/////////g/////////+D/////////4P/////////g/////////+D/////////4P/////////g//////////H/////////8f/////////x//////////H/////////8f/////////x//////////H/////////8f/////////x//////////H/////////8f/////////x//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+//////////7//////////v/////////+////////////////////////////////////////////////////////////////f/////////5//////////n/////////8P/////////w="
+      }
+    },
+    "works": [
+      {
+        "id": "61b1f093",
+        "src": "/students/bae-yeonu/works/61b1f093.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "a8e4209c",
+        "src": "/students/bae-yeonu/works/a8e4209c.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "6f8ed53c",
+        "src": "/students/bae-yeonu/works/6f8ed53c.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d8d78eb0",
+        "src": "/students/bae-yeonu/works/d8d78eb0.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "c8c922f9",
+        "src": "/students/bae-yeonu/works/c8c922f9.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "4f47bbed",
+        "src": "/students/bae-yeonu/works/4f47bbed.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "76e26bbf",
+        "src": "/students/bae-yeonu/works/76e26bbf.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "da09d1da",
+        "src": "/students/bae-yeonu/works/da09d1da.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "302430f7",
+        "src": "/students/bae-yeonu/works/302430f7.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "79c259b8",
+        "src": "/students/bae-yeonu/works/79c259b8.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d466e1a4",
+        "src": "/students/bae-yeonu/works/d466e1a4.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "00cf0a88",
+        "src": "/students/bae-yeonu/works/00cf0a88.webp",
+        "width": 1569,
+        "height": 2400
+      },
+      {
+        "id": "41db4df3",
+        "src": "/students/bae-yeonu/works/41db4df3.webp",
+        "width": 1585,
+        "height": 2400
+      },
+      {
+        "id": "184407ce",
+        "src": "/students/bae-yeonu/works/184407ce.webp",
+        "width": 1566,
+        "height": 2400
+      },
+      {
+        "id": "8c0ced53",
+        "src": "/students/bae-yeonu/works/8c0ced53.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "8fd20319",
+        "src": "/students/bae-yeonu/works/8fd20319.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "f07b0d06",
+        "src": "/students/bae-yeonu/works/f07b0d06.webp",
+        "width": 1573,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:05:30.063Z",
+    "updatedAt": "2026-12-13T07:05:30.063Z"
+  },
+  {
+    "name": "성영훈",
+    "slug": "sung-yeonghun",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/sung-yeonghun/sticker-dc60f5aa.webp",
+      "width": 751,
+      "height": 733,
+      "mask": {
+        "width": 64,
+        "height": 62,
+        "data": "AAf/////+AAAB//////4AAAH//////gAAAf/////+AAAB//////8AAAH//////wAAAf//////AAAB//////8AAAH//////wAAAf//////AAAB//////8AAAH//////gAAAf/////+AAAB//////4AAAH//////gAAAf/////+AAAB//////4AAAH//////gAP/////////g/////////+D/////////4P/////////g/////////+D/////////4P/////////w//////////D/////////8P/////////w//////////D/////////8P/////////w//////////D/////////8P/////////w//////////H/////////8f/////////x//////////H/////////8f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+//////////7//////////v///////////////////////////////////////////////////////////////3/////////+f/////////4//////////A=="
+      }
+    },
+    "works": [
+      {
+        "id": "361c4816",
+        "src": "/students/sung-yeonghun/works/361c4816.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "4257b80b",
+        "src": "/students/sung-yeonghun/works/4257b80b.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "fc05d22f",
+        "src": "/students/sung-yeonghun/works/fc05d22f.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "1f8d18c0",
+        "src": "/students/sung-yeonghun/works/1f8d18c0.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "aa7928f0",
+        "src": "/students/sung-yeonghun/works/aa7928f0.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "215c079b",
+        "src": "/students/sung-yeonghun/works/215c079b.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "32c3ea1c",
+        "src": "/students/sung-yeonghun/works/32c3ea1c.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "2650d2b7",
+        "src": "/students/sung-yeonghun/works/2650d2b7.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d73011d8",
+        "src": "/students/sung-yeonghun/works/d73011d8.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "27ff3cc0",
+        "src": "/students/sung-yeonghun/works/27ff3cc0.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "5bb823ad",
+        "src": "/students/sung-yeonghun/works/5bb823ad.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "a3becbb7",
+        "src": "/students/sung-yeonghun/works/a3becbb7.webp",
+        "width": 1601,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:07:22.328Z",
+    "updatedAt": "2026-12-13T07:07:22.328Z"
+  },
+  {
+    "name": "심지현",
+    "slug": "shim-jihyeon",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/shim-jihyeon/sticker-8a89b2ec.webp",
+      "width": 771,
+      "height": 721,
+      "mask": {
+        "width": 64,
+        "height": 60,
+        "data": "AD//////AAAAf/////8AAAB//////wAAAH//////AAAAf/////8AAAB//////wAAAH//////AAAAf/////8AAAB//////wAAAH//////AAAAf/////8AAAB//////wAAAH//////AAAAf/////8AAAB//////wAAAH//////AAAf//////+AAB/////////4H/////////gf////////+B/////////4H/////////gf////////+B/////////8H/////////wf/////////B/////////8P/////////w//////////D/////////8P/////////w//////////D/////////8P/////////w//////////D/////////8P/////////w//////////j/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////7//////////////////////////////////////////////////////////////////////////3/////////+f/////////4//////////AAAAAA////8"
+      }
+    },
+    "works": [
+      {
+        "id": "0e0234fc",
+        "src": "/students/shim-jihyeon/works/0e0234fc.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "6254acd2",
+        "src": "/students/shim-jihyeon/works/6254acd2.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "e88f7c45",
+        "src": "/students/shim-jihyeon/works/e88f7c45.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "498424e1",
+        "src": "/students/shim-jihyeon/works/498424e1.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "f58ad81b",
+        "src": "/students/shim-jihyeon/works/f58ad81b.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "6077f32d",
+        "src": "/students/shim-jihyeon/works/6077f32d.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "3560b137",
+        "src": "/students/shim-jihyeon/works/3560b137.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "9ff50287",
+        "src": "/students/shim-jihyeon/works/9ff50287.webp",
+        "width": 1600,
+        "height": 2400
+      },
+      {
+        "id": "233806e7",
+        "src": "/students/shim-jihyeon/works/233806e7.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "ea69db00",
+        "src": "/students/shim-jihyeon/works/ea69db00.webp",
+        "width": 1601,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:08:57.482Z",
+    "updatedAt": "2026-12-13T07:08:57.482Z"
+  },
+  {
+    "name": "윤테오",
+    "slug": "yoon-teo",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/yoon-teo/sticker-b825e240.webp",
+      "width": 778,
+      "height": 827,
+      "mask": {
+        "width": 60,
+        "height": 64,
+        "data": "AAAAAAf/gAAA//////gAAB//////+AAB//////+AAD//////+AAB//////+AAB//////+AAB//////+AAB//////+AAB//////+AAB//////+AAB//////+AAB//////8AAB//////8AAB//////8AAB//////8AAB//////+AAB///////AAB///////AAB//////+AAB//////+AAB//////+AP////////4P////////8P////////8P////////8P////////8P////////8P////////8P////////8f////////8f////////8f////////8f////////8f////////8f////////8f////////8f////////+f////////+f////////+f////////+f////////+f////////+f////////+f////////+f////////+f////////+f////////+f////////+f////////+/////////+////////////////////////////////////////////////////////////////////////////////////////////////////f////////+f////////+P////////8"
+      }
+    },
+    "works": [
+      {
+        "id": "57755fdb",
+        "src": "/students/yoon-teo/works/57755fdb.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "fd314d41",
+        "src": "/students/yoon-teo/works/fd314d41.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "ed8c87ae",
+        "src": "/students/yoon-teo/works/ed8c87ae.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "4ba7e2c6",
+        "src": "/students/yoon-teo/works/4ba7e2c6.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "feab9032",
+        "src": "/students/yoon-teo/works/feab9032.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "14ff9080",
+        "src": "/students/yoon-teo/works/14ff9080.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "dd007abb",
+        "src": "/students/yoon-teo/works/dd007abb.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "5f942caa",
+        "src": "/students/yoon-teo/works/5f942caa.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "43910a79",
+        "src": "/students/yoon-teo/works/43910a79.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "de0af346",
+        "src": "/students/yoon-teo/works/de0af346.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "4222ab52",
+        "src": "/students/yoon-teo/works/4222ab52.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "e6a21855",
+        "src": "/students/yoon-teo/works/e6a21855.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "05765ca6",
+        "src": "/students/yoon-teo/works/05765ca6.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "3f590240",
+        "src": "/students/yoon-teo/works/3f590240.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "9219dcf9",
+        "src": "/students/yoon-teo/works/9219dcf9.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "e4aa79fe",
+        "src": "/students/yoon-teo/works/e4aa79fe.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "cf8a422b",
+        "src": "/students/yoon-teo/works/cf8a422b.webp",
+        "width": 2400,
+        "height": 1601
+      }
+    ],
+    "createdAt": "2026-12-13T07:10:39.574Z",
+    "updatedAt": "2026-12-13T07:10:39.574Z"
+  },
+  {
+    "name": "이지원",
+    "slug": "lee-jiwon",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/lee-jiwon/sticker-2bc9b400.webp",
+      "width": 767,
+      "height": 773,
+      "mask": {
+        "width": 64,
+        "height": 64,
+        "data": "AAAAAD//AAAA//////8AAAD//////wAAAP//////AAAA//////8AAAD//////wAAAP//////AAAA//////8AAAD//////wAAAP//////AAAA//////8AAAD//////wAAAP//////AAAAf/////8AAAB//////wAAAH//////gAAAf/////+AAAB//////4AAAH//////gAAAf/////+AAD/////////4P/////////g/////////+D/////////4P/////////w//////////D/////////8P/////////w//////////D/////////8P/////////w//////////D/////////8P/////////w//////////D/////////8P/////////w//////////D/////////8f/////////x//////////H/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////5//////////v/////////+//////////////////////////////////////////5//////////n/////////8P/////////g="
+      }
+    },
+    "works": [
+      {
+        "id": "a6926d46",
+        "src": "/students/lee-jiwon/works/a6926d46.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "33f9b502",
+        "src": "/students/lee-jiwon/works/33f9b502.webp",
+        "width": 1580,
+        "height": 2400
+      },
+      {
+        "id": "886db060",
+        "src": "/students/lee-jiwon/works/886db060.webp",
+        "width": 1566,
+        "height": 2400
+      },
+      {
+        "id": "76700ddb",
+        "src": "/students/lee-jiwon/works/76700ddb.webp",
+        "width": 1547,
+        "height": 2400
+      },
+      {
+        "id": "cfcff8f3",
+        "src": "/students/lee-jiwon/works/cfcff8f3.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "3935f752",
+        "src": "/students/lee-jiwon/works/3935f752.webp",
+        "width": 1564,
+        "height": 2400
+      },
+      {
+        "id": "29046265",
+        "src": "/students/lee-jiwon/works/29046265.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "f89acd0b",
+        "src": "/students/lee-jiwon/works/f89acd0b.webp",
+        "width": 1573,
+        "height": 2400
+      },
+      {
+        "id": "19a12585",
+        "src": "/students/lee-jiwon/works/19a12585.webp",
+        "width": 1573,
+        "height": 2400
+      },
+      {
+        "id": "c21ea909",
+        "src": "/students/lee-jiwon/works/c21ea909.webp",
+        "width": 1572,
+        "height": 2400
+      },
+      {
+        "id": "c384f9b8",
+        "src": "/students/lee-jiwon/works/c384f9b8.webp",
+        "width": 1599,
+        "height": 2400
+      },
+      {
+        "id": "e7b66a4c",
+        "src": "/students/lee-jiwon/works/e7b66a4c.webp",
+        "width": 1604,
+        "height": 2400
+      },
+      {
+        "id": "e0983317",
+        "src": "/students/lee-jiwon/works/e0983317.webp",
+        "width": 1558,
+        "height": 2400
+      },
+      {
+        "id": "e01cb995",
+        "src": "/students/lee-jiwon/works/e01cb995.webp",
+        "width": 1561,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:12:07.270Z",
+    "updatedAt": "2026-12-13T07:12:12.820Z"
+  },
+  {
+    "name": "이해나",
+    "slug": "lee-haena",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/lee-haena/sticker-543c6fcb.webp",
+      "width": 675,
+      "height": 643,
+      "mask": {
+        "width": 64,
+        "height": 61,
+        "data": "AA/8AAAAAAAAD/////wAAAAf/////4AAAH//////gAAB//////+AAAH//////4AAAf//////gAAB//////+AAAH//////4AAAf//////gAAA//////+AAAD//////8AAAP//////wAAA///////AAAD//////8AAAP//////wAAA///////AAD/////////gP////////+A/////////4D/////////gP////////+A/////////8D/////////wP/////////A/////////8D/////////wP/////////A/////////8H/////////wf/////////h/////////+H/////////4f/////////h/////////+H/////////4f/////////h/////////+H/////////8f/////////x//////////H/////////8f/////////x//////////H/////////8f/////////5//////////n/////////+//////////7//////////v/////////+//////////7///////////////////////////////////////////////////////////////5//////////H/////////8f//8AAAAAAA="
+      }
+    },
+    "works": [
+      {
+        "id": "32b6b915",
+        "src": "/students/lee-haena/works/32b6b915.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "3e8d324c",
+        "src": "/students/lee-haena/works/3e8d324c.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "bb45dcb2",
+        "src": "/students/lee-haena/works/bb45dcb2.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "5f742f10",
+        "src": "/students/lee-haena/works/5f742f10.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "9c045b65",
+        "src": "/students/lee-haena/works/9c045b65.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d985745a",
+        "src": "/students/lee-haena/works/d985745a.webp",
+        "width": 2400,
+        "height": 1568
+      },
+      {
+        "id": "8c2d4678",
+        "src": "/students/lee-haena/works/8c2d4678.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "fa7270c6",
+        "src": "/students/lee-haena/works/fa7270c6.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "e29b2c7d",
+        "src": "/students/lee-haena/works/e29b2c7d.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "85e08b61",
+        "src": "/students/lee-haena/works/85e08b61.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "d0cfaf3b",
+        "src": "/students/lee-haena/works/d0cfaf3b.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "9fbd3a5e",
+        "src": "/students/lee-haena/works/9fbd3a5e.webp",
+        "width": 1509,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:13:54.542Z",
+    "updatedAt": "2026-12-13T07:13:54.542Z"
+  },
+  {
+    "name": "정현준",
+    "slug": "jung-hyeonjun",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/jung-hyeonjun/sticker-10959c51.webp",
+      "width": 847,
+      "height": 800,
+      "mask": {
+        "width": 64,
+        "height": 60,
+        "data": "AAH/////+AAAA//////4AAAD//////wAAAP//////AAAA//////8AAAD//////wAAAP//////AAAA//////8AAAD//////wAAAP//////AAAA//////8AAAD//////wAAAP//////AAAA//////8AAAD//////wAAAP//////AAAA//////8AB/////////wP/////////A/////////8D/////////wP/////////A/////////+D/////////4P/////////g/////////+D/////////4P/////////g/////////+D/////////4P/////////g/////////+D/////////8f/////////x//////////H/////////8f/////////x//////////H/////////8f/////////x//////////H/////////8f/////////5//////////n/////////+f/////////5//////////n/////////+f/////////7//////////v/////////+///////////////////////////////////////////////////////////////+f/////////5//////////D/////////8"
+      }
+    },
+    "works": [
+      {
+        "id": "799eee66",
+        "src": "/students/jung-hyeonjun/works/799eee66.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "198a40a9",
+        "src": "/students/jung-hyeonjun/works/198a40a9.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "29cb9c6d",
+        "src": "/students/jung-hyeonjun/works/29cb9c6d.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "36ac1f5e",
+        "src": "/students/jung-hyeonjun/works/36ac1f5e.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "2ed2210b",
+        "src": "/students/jung-hyeonjun/works/2ed2210b.webp",
+        "width": 1603,
+        "height": 2400
+      },
+      {
+        "id": "20af70e0",
+        "src": "/students/jung-hyeonjun/works/20af70e0.webp",
+        "width": 1609,
+        "height": 2400
+      },
+      {
+        "id": "e4ae44ac",
+        "src": "/students/jung-hyeonjun/works/e4ae44ac.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "3842a1b6",
+        "src": "/students/jung-hyeonjun/works/3842a1b6.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "90572a2f",
+        "src": "/students/jung-hyeonjun/works/90572a2f.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d8382bfb",
+        "src": "/students/jung-hyeonjun/works/d8382bfb.webp",
+        "width": 1600,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:15:05.703Z",
+    "updatedAt": "2026-12-13T07:15:05.703Z"
+  },
+  {
+    "name": "주상현",
+    "slug": "joo-sanghyeon",
+    "class": "printmaking",
+    "sticker": {
+      "src": "/students/joo-sanghyeon/sticker-be75d679.webp",
+      "width": 802,
+      "height": 725,
+      "mask": {
+        "width": 64,
+        "height": 58,
+        "data": "AAAAAAP4AAAAAAH///gAAAA//////gAAAD/////+AAAAP/////8AAAA//////4AAAD//////gAAAP/////+AAAA//////4AAAD//////gAAAP/////+AAAA//////4AAAD//////gAAAP/////+AAAA//////4AAAD//////gAAAP/////+AAAA//////8CAH////////8Af////////wB/////////AH////////8Af////////4B/////////gP////////+A/////////4D/////////gP/////////A/////////8D/////////wP/////////A/////////8D/////////wP/////////g/////////+H/////////4f/////////h/////////+H/////////8f/////////x//////////H/////////8f/////////x//////////n/////////+f/////////7//////////v/////////+/////////////////////////////////////////////////////v/////////+f/////////5//////////H/////////8f/////8AAAA="
+      }
+    },
+    "works": [
+      {
+        "id": "1f981410",
+        "src": "/students/joo-sanghyeon/works/1f981410.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "08e979c8",
+        "src": "/students/joo-sanghyeon/works/08e979c8.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "326e384c",
+        "src": "/students/joo-sanghyeon/works/326e384c.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "f4919265",
+        "src": "/students/joo-sanghyeon/works/f4919265.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "aa1fec42",
+        "src": "/students/joo-sanghyeon/works/aa1fec42.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "056df5a8",
+        "src": "/students/joo-sanghyeon/works/056df5a8.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
+        "id": "3f66d46b",
+        "src": "/students/joo-sanghyeon/works/3f66d46b.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "728d2ebf",
+        "src": "/students/joo-sanghyeon/works/728d2ebf.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "d8c87441",
+        "src": "/students/joo-sanghyeon/works/d8c87441.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "2203cf03",
+        "src": "/students/joo-sanghyeon/works/2203cf03.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "b8ecc04b",
+        "src": "/students/joo-sanghyeon/works/b8ecc04b.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "ae9c5657",
+        "src": "/students/joo-sanghyeon/works/ae9c5657.webp",
+        "width": 1601,
+        "height": 2400
+      },
+      {
+        "id": "66fd9eda",
+        "src": "/students/joo-sanghyeon/works/66fd9eda.webp",
+        "width": 1601,
+        "height": 2400
+      }
+    ],
+    "createdAt": "2026-12-13T07:16:17.129Z",
+    "updatedAt": "2026-12-13T07:16:17.129Z"
   }
 ]
