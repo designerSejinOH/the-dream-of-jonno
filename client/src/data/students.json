@@ -15,6 +15,12 @@
     },
     "works": [
       {
+        "id": "0317f667",
+        "src": "/students/kim-myeongseon/works/0317f667.webp",
+        "width": 2400,
+        "height": 1600
+      },
+      {
         "id": "ef9337f3",
         "src": "/students/kim-myeongseon/works/ef9337f3.webp",
         "width": 1600,
@@ -103,16 +109,10 @@
         "src": "/students/kim-myeongseon/works/7148470c.webp",
         "width": 2400,
         "height": 1600
-      },
-      {
-        "id": "0317f667",
-        "src": "/students/kim-myeongseon/works/0317f667.webp",
-        "width": 2400,
-        "height": 1600
       }
     ],
     "createdAt": "2026-12-08T01:37:23.601Z",
-    "updatedAt": "2026-12-08T01:37:23.601Z"
+    "updatedAt": "2026-12-14T06:28:25.231Z"
   },
   {
     "name": "채수현",
@@ -421,9 +421,22 @@
       },
       {
         "id": "52600fd5",
-        "src": "/students/park-songhyeon/works/52600fd5.webp",
-        "width": 1600,
-        "height": 2400
+        "src": "/students/park-songhyeon/works/52600fd5-fdc592.webp",
+        "width": 2400,
+        "height": 1600,
+        "edit": {
+          "rotate": 270,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
       },
       {
         "id": "3eaa217f",
@@ -469,7 +482,7 @@
       }
     ],
     "createdAt": "2026-12-08T01:42:06.382Z",
-    "updatedAt": "2026-12-08T01:42:06.382Z"
+    "updatedAt": "2026-12-14T06:28:06.538Z"
   },
   {
     "name": "김이솔",
@@ -530,9 +543,22 @@
       },
       {
         "id": "bccc5794",
-        "src": "/students/kim-isol/works/bccc5794.webp",
-        "width": 1600,
-        "height": 2400
+        "src": "/students/kim-isol/works/bccc5794-fb81c2.webp",
+        "width": 2400,
+        "height": 1600,
+        "edit": {
+          "rotate": 270,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
       },
       {
         "id": "bf7afdd6",
@@ -566,7 +592,7 @@
       }
     ],
     "createdAt": "2026-12-08T01:43:23.812Z",
-    "updatedAt": "2026-12-08T01:43:23.812Z"
+    "updatedAt": "2026-12-14T06:27:45.714Z"
   },
   {
     "name": "이시아",
@@ -778,21 +804,60 @@
       },
       {
         "id": "523eab89",
-        "src": "/students/yoon-sanghyeon/works/523eab89.webp",
-        "width": 2400,
-        "height": 1600
+        "src": "/students/yoon-sanghyeon/works/523eab89-0545d2.webp",
+        "width": 1600,
+        "height": 2400,
+        "edit": {
+          "rotate": 90,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
       },
       {
         "id": "d761262b",
-        "src": "/students/yoon-sanghyeon/works/d761262b.webp",
-        "width": 2400,
-        "height": 1600
+        "src": "/students/yoon-sanghyeon/works/d761262b-d0e2b5.webp",
+        "width": 1600,
+        "height": 2400,
+        "edit": {
+          "rotate": 90,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
       },
       {
         "id": "35deb97e",
-        "src": "/students/yoon-sanghyeon/works/35deb97e.webp",
-        "width": 2400,
-        "height": 1600
+        "src": "/students/yoon-sanghyeon/works/35deb97e-385d01.webp",
+        "width": 1600,
+        "height": 2400,
+        "edit": {
+          "rotate": 90,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
       },
       {
         "id": "ba901579",
@@ -820,7 +885,7 @@
       }
     ],
     "createdAt": "2026-12-08T01:48:58.854Z",
-    "updatedAt": "2026-12-08T01:48:58.854Z"
+    "updatedAt": "2026-12-14T06:26:58.641Z"
   },
   {
     "name": "김규리",
@@ -850,16 +915,16 @@
         "height": 1600
       },
       {
-        "id": "a887a879",
-        "src": "/students/kim-gyuri/works/a887a879.webp",
-        "width": 1600,
-        "height": 2400
-      },
-      {
         "id": "9398403a",
         "src": "/students/kim-gyuri/works/9398403a.webp",
         "width": 2400,
         "height": 1600
+      },
+      {
+        "id": "a887a879",
+        "src": "/students/kim-gyuri/works/a887a879.webp",
+        "width": 1600,
+        "height": 2400
       },
       {
         "id": "fabee5b5",
@@ -887,15 +952,60 @@
       },
       {
         "id": "d5d5d3e9",
-        "src": "/students/kim-gyuri/works/d5d5d3e9.webp",
+        "src": "/students/kim-gyuri/works/d5d5d3e9-39a359.webp",
+        "width": 2400,
+        "height": 1600,
+        "edit": {
+          "rotate": 270,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
+      },
+      {
+        "id": "0f106d13",
+        "src": "/students/kim-gyuri/works/0f106d13-44612a.webp",
         "width": 1600,
-        "height": 2400
+        "height": 2400,
+        "edit": {
+          "rotate": 90,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
       },
       {
         "id": "a2b95fd9",
-        "src": "/students/kim-gyuri/works/a2b95fd9.webp",
-        "width": 2400,
-        "height": 1600
+        "src": "/students/kim-gyuri/works/a2b95fd9-ebbfff.webp",
+        "width": 1600,
+        "height": 2400,
+        "edit": {
+          "rotate": 90,
+          "flip": false,
+          "angle": 0,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "brightness": 0,
+          "contrast": 0
+        }
       },
       {
         "id": "3dd03678",
@@ -920,16 +1030,10 @@
         "src": "/students/kim-gyuri/works/b49a72bc.webp",
         "width": 1600,
         "height": 2400
-      },
-      {
-        "id": "0f106d13",
-        "src": "/students/kim-gyuri/works/0f106d13.webp",
-        "width": 2400,
-        "height": 1600
       }
     ],
     "createdAt": "2026-12-08T01:50:59.605Z",
-    "updatedAt": "2026-12-08T01:50:59.605Z"
+    "updatedAt": "2026-12-14T06:26:25.231Z"
   },
   {
     "name": "신재이",
@@ -1546,6 +1650,12 @@
     },
     "works": [
       {
+        "id": "387a6087",
+        "src": "/students/kim-dogyeom/works/387a6087.webp",
+        "width": 2400,
+        "height": 1601
+      },
+      {
         "id": "97cacfe9",
         "src": "/students/kim-dogyeom/works/97cacfe9.webp",
         "width": 2400,
@@ -1601,7 +1711,7 @@
       }
     ],
     "createdAt": "2026-12-08T02:34:12.235Z",
-    "updatedAt": "2026-12-13T07:31:34.290Z"
+    "updatedAt": "2026-12-14T06:25:03.578Z"
   },
   {
     "name": "김시찬",
@@ -1618,6 +1728,12 @@
       }
     },
     "works": [
+      {
+        "id": "08fc07dc",
+        "src": "/students/kim-sichan/works/08fc07dc.webp",
+        "width": 2400,
+        "height": 1601
+      },
       {
         "id": "0415d2f7",
         "src": "/students/kim-sichan/works/0415d2f7.webp",
@@ -1668,7 +1784,7 @@
       }
     ],
     "createdAt": "2026-12-08T02:36:49.443Z",
-    "updatedAt": "2026-12-13T07:30:00.172Z"
+    "updatedAt": "2026-12-14T06:24:55.205Z"
   },
   {
     "name": "김종명",
@@ -1685,6 +1801,12 @@
       }
     },
     "works": [
+      {
+        "id": "f25140ef",
+        "src": "/students/kim-jongmyeong/works/f25140ef.webp",
+        "width": 2400,
+        "height": 1601
+      },
       {
         "id": "c4c82c2c",
         "src": "/students/kim-jongmyeong/works/c4c82c2c.webp",
@@ -1741,7 +1863,7 @@
       }
     ],
     "createdAt": "2026-12-08T02:39:53.123Z",
-    "updatedAt": "2026-12-13T07:36:27.555Z"
+    "updatedAt": "2026-12-14T06:24:45.712Z"
   },
   {
     "name": "박목하",
@@ -1758,6 +1880,12 @@
       }
     },
     "works": [
+      {
+        "id": "cb67829b",
+        "src": "/students/park-mokha/works/cb67829b.webp",
+        "width": 2400,
+        "height": 1601
+      },
       {
         "id": "2b3598a5",
         "src": "/students/park-mokha/works/2b3598a5.webp",
@@ -1802,7 +1930,7 @@
       }
     ],
     "createdAt": "2026-12-08T02:42:46.227Z",
-    "updatedAt": "2026-12-13T07:32:17.520Z"
+    "updatedAt": "2026-12-14T06:24:34.779Z"
   },
   {
     "name": "박정윤",
@@ -1819,6 +1947,12 @@
       }
     },
     "works": [
+      {
+        "id": "69af3fb6",
+        "src": "/students/park-jeongyun/works/69af3fb6.webp",
+        "width": 2400,
+        "height": 1601
+      },
       {
         "id": "8133a7ce",
         "src": "/students/park-jeongyun/works/8133a7ce.webp",
@@ -1887,7 +2021,7 @@
       }
     ],
     "createdAt": "2026-12-08T03:08:13.676Z",
-    "updatedAt": "2026-12-13T07:37:08.174Z"
+    "updatedAt": "2026-12-14T06:24:23.606Z"
   },
   {
     "name": "신윤하",
@@ -1904,6 +2038,12 @@
       }
     },
     "works": [
+      {
+        "id": "be78c71c",
+        "src": "/students/shin-yunha/works/be78c71c.webp",
+        "width": 2400,
+        "height": 1601
+      },
       {
         "id": "ae581bb7",
         "src": "/students/shin-yunha/works/ae581bb7.webp",
@@ -1966,7 +2106,7 @@
       }
     ],
     "createdAt": "2026-12-08T03:11:21.983Z",
-    "updatedAt": "2026-12-13T07:33:02.116Z"
+    "updatedAt": "2026-12-14T06:24:13.655Z"
   },
   {
     "name": "이한",
@@ -1983,6 +2123,12 @@
       }
     },
     "works": [
+      {
+        "id": "6925cb9d",
+        "src": "/students/lee-han/works/6925cb9d.webp",
+        "width": 2400,
+        "height": 1601
+      },
       {
         "id": "9f5b7a04",
         "src": "/students/lee-han/works/9f5b7a04.webp",
@@ -2045,7 +2191,7 @@
       }
     ],
     "createdAt": "2026-12-08T03:13:37.423Z",
-    "updatedAt": "2026-12-13T07:33:51.818Z"
+    "updatedAt": "2026-12-14T06:24:01.550Z"
   },
   {
     "name": "이태훈",
@@ -2062,6 +2208,12 @@
       }
     },
     "works": [
+      {
+        "id": "56728ea4",
+        "src": "/students/lee-taehun/works/56728ea4.webp",
+        "width": 2400,
+        "height": 1601
+      },
       {
         "id": "649407e4",
         "src": "/students/lee-taehun/works/649407e4.webp",
@@ -2124,7 +2276,7 @@
       }
     ],
     "createdAt": "2026-12-08T03:16:10.512Z",
-    "updatedAt": "2026-12-13T07:36:19.201Z"
+    "updatedAt": "2026-12-14T06:23:51.355Z"
   },
   {
     "name": "김명주",
