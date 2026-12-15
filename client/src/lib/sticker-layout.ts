@@ -61,6 +61,8 @@ export type LayoutOptions = {
   textOffset: number;
   /** 흰 테두리 두께(px). 스티커가 그만큼 커 보이므로 배치에 반영합니다. */
   outline: number;
+  /** 스티커 사이 빈자리를 채울 낙서 그림들 (가로/세로 비율·최대 기울기) */
+  doodles?: { aspect: number; tilt: number; mirror?: boolean }[];
 };
 
 export type PlacedSticker = {
@@ -83,7 +85,21 @@ export type PlacedSticker = {
   enterDelay: number;
 };
 
-export type Layout = { items: PlacedSticker[]; height: number };
+/** 빈자리에 놓인 낙서 그림: 중심 좌표·크기·기울기 */
+export type PlacedDoodle = {
+  kind: number;
+  /** 색 순번 (색 목록은 그리는 쪽에서) */
+  tone: number;
+  /** 좌우 반전해서 그림 */
+  flip: boolean;
+  cx: number;
+  cy: number;
+  width: number;
+  height: number;
+  rotation: number;
+};
+
+export type Layout = { items: PlacedSticker[]; doodles: PlacedDoodle[]; height: number };
 
 const CLOSE_RADIUS = 16; // 이름을 표시할 때 메울 오목한 틈의 크기(px)
 const OBSTACLE_GAP = 8; // 로고와 스티커 사이 추가 간격(px)
@@ -737,7 +753,107 @@ export function layoutStickers(
     left: (x + offX) * cell - item.boxWidth / 2,
     top: (y + offY) * cell - item.boxHeight / 2,
   }));
-  return { items, height: (bottomRow + 1) * cell + cell * 2 };
+  const doodles = options.doodles?.length
+    ? placeDoodles(placed, options.doodles, columns, bottomRow + 1, cell, width, random)
+    : [];
+  return { items, doodles, height: (bottomRow + 1) * cell + cell * 2 };
+}
+
+/**
+ * 스티커를 다 놓은 뒤 남은 빈자리 중 가장 넓은 곳부터 낙서 그림을 작게 하나씩 놓습니다.
+ * 빈 칸마다 "가장 가까운 스티커(이름·간격 포함)까지 거리"를 재서, 그 거리가 큰 곳 = 넓은 빈자리.
+ * 그 거리를 반지름으로 하는 원 안에 그림이 들어가도록 크기를 정하므로 스티커·이름과 겹치지 않음.
+ */
+function placeDoodles(
+  placed: { footprint: Footprint; x: number; y: number }[],
+  shapes: { aspect: number; tilt: number; mirror?: boolean }[],
+  columns: number,
+  rows: number,
+  cell: number,
+  width: number,
+  random: () => number,
+): PlacedDoodle[] {
+  // 보드 바깥(양옆·위·아래)도 막힌 것으로 봐서 그림이 가장자리 밖으로 나가지 않게: 둘레 한 칸씩 막음
+  const w = columns + 2;
+  const h = rows + 2;
+  const filled = new Uint8Array(w * h);
+  for (let x = 0; x < w; x++) filled[x] = filled[(h - 1) * w + x] = 1;
+  for (let y = 0; y < h; y++) filled[y * w] = filled[y * w + w - 1] = 1;
+  for (const { footprint, x, y } of placed) {
+    const c = footprint.cells;
+    for (let k = 0; k < c.length; k += 2) {
+      const col = x + c[k]!;
+      const row = y + c[k + 1]!;
+      if (col < 0 || col >= columns || row < 0 || row >= rows) continue;
+      filled[(row + 1) * w + col + 1] = 1;
+    }
+  }
+
+  // 크기: 화면 폭에 비례 (휴대폰 작게, 넓은 화면 크게). 이보다 좁은 빈자리엔 놓지 않음
+  // 크게는 maxSide, 작게는 그 3분의 1 정도까지 그림마다 들쭉날쭉
+  const maxSide = Math.min(130, Math.max(56, width * 0.085));
+  const minSide = Math.max(28, maxSide * 0.3); // 휴대폰에서 점처럼 너무 작아지지 않게
+  const margin = Math.max(4, cell);
+  const bottomBand = Math.ceil((maxSide * 1.2) / cell);
+  // 스티커 수에 비례해 몇 개만 (너무 많으면 어지러움)
+  const limit = Math.max(2, Math.round(placed.length / 4));
+
+  // 모양 순서: 섞어서 돌아가며 (세 모양이 고루 나오게)
+  const order = shapes.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j]!, order[i]!];
+  }
+
+  // 색은 모양과 따로 돌려서 같은 모양도 색이 섞이게
+  const toneShift = Math.floor(random() * 4);
+  const result: PlacedDoodle[] = [];
+  for (let n = 0; n < limit; n++) {
+    const dist = edt(filled, w, h);
+    let best = -1;
+    let bestD = 0;
+    for (let i = 0; i < dist.length; i++) {
+      // 맨 아래 줄은 스티커 밑자락이라 늘 비어 보이므로 덜 고름 + 같은 크기면 살짝 무작위로
+      const nearBottom = Math.floor(i / w) > h - 1 - bottomBand;
+      const d = dist[i]! * (nearBottom ? 0.6 : 1) + random() * 0.5;
+      if (d > bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    const radius = (dist[best] ?? 0) * cell - margin;
+    const kind = order[n % order.length]!;
+    const { aspect, tilt, mirror } = shapes[kind]!;
+    // 원(지름 2r) 안에 들어가는 비율 a의 사각형
+    const diagonal = Math.sqrt(1 + aspect * aspect);
+    let gw = (2 * radius * aspect) / diagonal;
+    let gh = (2 * radius) / diagonal;
+    const longSide = Math.max(gw, gh);
+    if (longSide < minSide) break;
+    // 작은 쪽이 더 많도록 (작은 점 같은 낙서 사이에 가끔 큰 것)
+    const target = maxSide * (0.35 + 0.65 * random() ** 1.6);
+    const shrink = Math.min(1, Math.max(target, minSide) / longSide);
+    gw *= shrink;
+    gh *= shrink;
+    const cx = ((best % w) - 1 + 0.5) * cell;
+    const cy = (Math.floor(best / w) - 1 + 0.5) * cell;
+    // mirror 모양: 보드 왼쪽 절반엔 원래대로, 오른쪽 절반엔 좌우 반전 (바깥에서 안쪽을 향하도록)
+    const flip = !!mirror && cx > width / 2;
+    result.push({ kind, tone: (n + toneShift) % 4, flip, cx, cy, width: gw, height: gh, rotation: (random() * 2 - 1) * tilt });
+
+    // 놓은 자리 둘레를 넉넉히 막아서 다음 그림은 멀리 떨어진 다른 빈자리로 (한곳에 몰리지 않게)
+    // 작은 그림도 최소 maxSide의 2.6배 거리는 띄움 → 낙서끼리 모이지 않고 스티커 사이사이에 하나씩
+    const block = Math.max(Math.hypot(gw, gh) * 1.6 + margin * 3, maxSide * 2.6) / cell;
+    const bx = best % w;
+    const by = Math.floor(best / w);
+    const r = Math.ceil(block);
+    for (let y = Math.max(0, by - r); y <= Math.min(h - 1, by + r); y++) {
+      for (let x = Math.max(0, bx - r); x <= Math.min(w - 1, bx + r); x++) {
+        if ((x - bx) ** 2 + (y - by) ** 2 <= block * block) filled[y * w + x] = 1;
+      }
+    }
+  }
+  return result;
 }
 
 /**

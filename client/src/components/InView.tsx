@@ -14,7 +14,7 @@ export function InView({
   style,
   children,
 }: {
-  as?: "div" | "p" | "section" | "h1";
+  as?: "div" | "p" | "section" | "h1" | "li";
   delay?: number;
   className?: string;
   style?: CSSProperties;

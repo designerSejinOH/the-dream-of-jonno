@@ -1,22 +1,16 @@
 import type { CSSProperties } from "react";
+import { ORGS } from "@/data/organizations";
 
 /**
- * 모든 페이지 아래 푸터: 주최·주관·후원 로고 + 사업 안내 문구.
+ * 모든 페이지 아래 푸터: 주최·주관·후원 로고 + 사업 안내 문구. (사업 소개 페이지에선 숨김 → 본문 맨 아래에 같은 내용)
  * - 휴대폰: 왼쪽에 "주최/주관/후원" 칸, 오른쪽에 로고를 줄 맞춰 쌓음
  * - 넓은 화면: 세 묶음을 한 줄로, 안내 문구는 오른쪽 아래
- * 로고 파일마다 글자 크기가 달라서(예: 종로구는 글자가 큼) scale로 눈에 보이는 크기를 맞춥니다.
+ * 기관 목록과 로고 크기 보정(scale)은 src/data/organizations.ts
  */
-const ORGS: { label: string; logos: { name: string; file: string; scale: number }[] }[] = [
-  { label: "주최", logos: [{ name: "문화체육관광부", file: "mcst", scale: 1 }] },
-  {
-    label: "주관",
-    logos: [
-      { name: "한국문화예술교육진흥원", file: "arte", scale: 1 },
-      { name: "종로문화재단", file: "jongno-foundation", scale: 0.92 },
-    ],
-  },
-  { label: "후원", logos: [{ name: "종로구", file: "jongno-gu", scale: 0.8 }] },
-];
+
+/** 사업 안내·저작권 문구. 푸터를 숨기는 사업 소개 페이지는 본문 맨 아래에 같은 문구를 씀 */
+export const SITE_NOTICE = "본 웹사이트는 2026 꿈의 스튜디오 사업의 일환으로 제작되었습니다.";
+export const COPYRIGHT = `© ${new Date().getFullYear()} 꿈의 스튜디오 종로`;
 
 export const Footer = () => {
   return (
@@ -26,12 +20,11 @@ export const Footer = () => {
           <div key={label} className="footer-org">
             <dt>{label}</dt>
             <dd>
-              {/* 파일 이름은 영어로: 한글 파일명은 맥(NFD)과 서버(NFC) 표기가 달라 배포에서 404가 남 */}
-              {logos.map(({ name, file, scale }) => (
+              {logos.map(({ name, src, scale }) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  key={file}
-                  src={`/logo/${file}.png`}
+                  key={name}
+                  src={src}
                   alt={name}
                   className="footer-logo"
                   style={{ "--s": scale } as CSSProperties}
@@ -43,8 +36,8 @@ export const Footer = () => {
       </dl>
 
       <div className="footer-meta">
-        <p>본 웹사이트는 2026 꿈의 스튜디오 사업의 일환으로 제작되었습니다.</p>
-        <p>© {new Date().getFullYear()} 꿈의 스튜디오 종로</p>
+        <p>{SITE_NOTICE}</p>
+        <p>{COPYRIGHT}</p>
       </div>
     </footer>
   );

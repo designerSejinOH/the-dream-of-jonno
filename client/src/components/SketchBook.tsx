@@ -114,6 +114,8 @@ export function SketchBook({ name, group, works }: Props) {
   const metrics = useRef({ step: 600, reduce: false });
   const indexRef = useRef(0);
   const [index, setIndex] = useState(0);
+  // 작품 이야기 전체를 모달로 보고 있는 작품 번호
+  const [storyFor, setStoryFor] = useState<number | null>(null);
   const [hint, setHint] = useState("넘겨 보세요");
   // 처음에 작품 사진을 다 받을 때까지 가운데 로딩 표시 → 다 오면 종이 더미가 쌓이며 나타남
   const [ready, setReady] = useState(works.length === 0);
@@ -145,10 +147,11 @@ export function SketchBook({ name, group, works }: Props) {
   }, [works]);
   // 크게 보기: 열려 있으면 보고 있는 작품 번호
   const [viewer, setViewer] = useState<number | null>(null);
+  // 크게 보기·이야기 모달이 떠 있으면 종이 넘기기(휠·키)를 멈춤
   const viewerOpen = useRef(false);
   useEffect(() => {
-    viewerOpen.current = viewer !== null;
-  }, [viewer]);
+    viewerOpen.current = viewer !== null || storyFor !== null;
+  }, [viewer, storyFor]);
 
   /** 스크롤 위치(px) 읽기/쓰기: 문서가 아니라 안쪽 스크롤 영역 */
   const scrollPos = () => scrollerRef.current?.scrollTop ?? 0;
@@ -249,8 +252,15 @@ export function SketchBook({ name, group, works }: Props) {
       const short = stageHeight < 480;
       // PC(넓고 키 큰 화면): 스케치북 둘레에 넉넉한 여백. 아래는 이전/다음 버튼 자리까지 확보
       const roomy = wide && !short && stageWidth >= 720;
-      const top = !wide ? 12 : short ? 14 : roomy ? clamp(stageHeight * 0.13, 60, 130) : clamp(stageHeight * 0.1, 48, 92);
-      const bottom = !wide ? 32 : short ? 74 : roomy ? Math.max(top + 16, 88) : top;
+      // 위에는 아무것도 없으니 여백을 줄여 종이를 위로 붙이고 크게. 아래는 이전·다음 버튼 자리만큼
+      const top = !wide ? 12 : short ? 14 : roomy ? clamp(stageHeight * 0.045, 24, 44) : clamp(stageHeight * 0.04, 20, 36);
+      const bottom = !wide
+        ? 32
+        : short
+          ? 74
+          : roomy
+            ? Math.max(clamp(stageHeight * 0.13, 60, 130) + 16, 88)
+            : clamp(stageHeight * 0.1, 48, 92);
       const side = roomy ? clamp(stageWidth * 0.1, 56, 160) : wide ? 20 : 12;
       const width = Math.min(stageWidth - side * 2, roomy ? 880 : 960);
       const height = stageHeight - top - bottom;
@@ -567,7 +577,11 @@ export function SketchBook({ name, group, works }: Props) {
 
 
   return (
-    <div ref={rootRef} className={`book-page ${ready ? "is-ready" : ""}`} style={{ "--pages": total } as CSSProperties}>
+    <div
+      ref={rootRef}
+      className={`book-page ${ready ? "is-ready" : ""}`}
+      style={{ "--pages": total } as CSSProperties}
+    >
       <div className={`page-loader ${ready ? "is-done" : ""}`} aria-hidden={ready || undefined}>
         <BounceLoader size={44} label="작품을 불러오고 있어요" />
       </div>
@@ -607,9 +621,26 @@ export function SketchBook({ name, group, works }: Props) {
           <div ref={stageRef} className="book-stage" {...bind()}>
             <div ref={pileRef} className="pile">
               {works.map((work, i) => (
-                <Sheet key={work.id} index={i} total={total} sheetRefs={sheetRefs}>
+                <Sheet
+                  key={work.id}
+                  index={i}
+                  total={total}
+                  sheetRefs={sheetRefs}
+                  ratio={work.width / work.height}
+                  captionKind={work.story ? "story" : work.title ? "title" : undefined}
+                  caption={
+                    (work.title || work.story) && i >= index - 1 && i <= index + PILE_DEPTH ? (
+                      <WorkCaption work={work} onOpen={() => setStoryFor(i)} />
+                    ) : null
+                  }
+                >
                   {i >= index - 1 && i <= index + PILE_DEPTH ? (
-                    <WorkImage work={work} alt={`${name} 작품 ${i + 1}`} eager={i <= PILE_DEPTH} onZoom={() => setViewer(i)} />
+                    <WorkImage
+                      work={work}
+                      alt={`${name} 작품 ${i + 1}`}
+                      eager={i <= PILE_DEPTH}
+                      onZoom={() => setViewer(i)}
+                    />
                   ) : null}
                 </Sheet>
               ))}
@@ -677,10 +708,21 @@ export function SketchBook({ name, group, works }: Props) {
           onNext={index < total - 1 ? () => goTo(currentPage() + 1) : null}
         />
       ) : null}
+
       </div>
 
       {viewer !== null ? (
-        <ImageViewer name={name} works={works} start={viewer} onChange={jumpTo} onClose={() => setViewer(null)} />
+        <ImageViewer
+          name={name}
+          works={works}
+          start={viewer}
+          onChange={jumpTo}
+          onClose={() => setViewer(null)}
+        />
+      ) : null}
+
+      {storyFor !== null && works[storyFor] ? (
+        <StoryModal work={works[storyFor]} number={storyFor + 1} onClose={() => setStoryFor(null)} />
       ) : null}
     </div>
   );
@@ -692,12 +734,21 @@ function Sheet({
   total,
   sheetRefs,
   className = "",
+  ratio,
+  captionKind,
+  caption,
   children,
 }: {
   index: number;
   total: number;
   sheetRefs: React.RefObject<(HTMLDivElement | null)[]>;
   className?: string;
+  /** 작품 사진 비율 (사진 아래 글 칸 폭을 사진 폭에 맞추는 데 씀) */
+  ratio?: number;
+  /** 사진 아래 글 칸: 작품명만(title) / 작품명 + 이야기 두 줄(story). 자리는 미리 잡아 둠 */
+  captionKind?: "title" | "story";
+  /** 폴라로이드처럼 사진 바로 아래 적는 작품명·이야기 */
+  caption?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -716,7 +767,13 @@ function Sheet({
       }
     >
       <div className="sheet-face sheet-front">
-        <div className="sheet-mount">{children}</div>
+        <div
+          className={`sheet-mount ${captionKind ? `has-caption is-${captionKind}` : ""}`}
+          style={ratio ? ({ "--ia": ratio } as CSSProperties) : undefined}
+        >
+          {children}
+          {caption}
+        </div>
       </div>
       <div className="sheet-face sheet-back" aria-hidden />
     </div>
@@ -760,6 +817,57 @@ function WorkImage({ work, alt, eager, onZoom }: { work: Artwork; alt: string; e
         </svg>
       </button>
     </span>
+  );
+}
+
+/**
+ * 폴라로이드처럼 사진 바로 아래: 작품명 + 이야기 앞부분 두 줄 (넘치면 "…").
+ * 이야기가 있으면 눌러서 모달로 전체 글
+ */
+function WorkCaption({ work, onOpen }: { work: Artwork; onOpen: () => void }) {
+  const body = (
+    <>
+      {work.title ? <span className="sheet-caption-title">{work.title}</span> : null}
+      {work.story ? <span className="sheet-caption-story">{work.story}</span> : null}
+    </>
+  );
+  return work.story ? (
+    <button type="button" className="sheet-caption is-button" onClick={onOpen} tabIndex={-1} aria-label={`${work.title ?? "작품"} 이야기 전체 보기`}>
+      {body}
+    </button>
+  ) : (
+    <p className="sheet-caption">{body}</p>
+  );
+}
+
+/** 작품 이야기 전체 보기 모달: 번호 → 작품명 → 이야기. 바깥·닫기·Esc로 닫힘 */
+function StoryModal({ work, number, onClose }: { work: Artwork; number: number; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="story-modal" role="dialog" aria-modal="true" aria-labelledby="story-modal-title" onClick={onClose}>
+      <div className="story-modal-panel" onClick={(event) => event.stopPropagation()}>
+        <div className="story-modal-head">
+          <span className="story-modal-no">{String(number).padStart(2, "0")}</span>
+          <button ref={closeRef} type="button" className="story-modal-close" onClick={onClose} aria-label="닫기">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <h2 id="story-modal-title" className="story-modal-title">
+          {work.title ?? "작품 이야기"}
+        </h2>
+        <p className="story-modal-story">{work.story}</p>
+      </div>
+    </div>
   );
 }
 

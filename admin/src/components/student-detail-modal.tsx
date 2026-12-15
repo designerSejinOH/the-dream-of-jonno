@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Check,
   Crop,
+  FileText,
   GripVertical,
   ImagePlus,
   Pencil,
@@ -27,6 +28,7 @@ import { ClassBadge, ClassPicker } from "./class-picker";
 import { Dropzone } from "./dropzone";
 import { MaskEditor } from "./mask-editor";
 import { WorkEditor } from "./work-editor";
+import { WorkInfoEditor } from "./work-info-editor";
 import { Modal } from "./modal";
 import { StickerPicker } from "./sticker-picker";
 import { useToast } from "./toast";
@@ -86,9 +88,23 @@ function StudentDetail({
   const [editing, setEditing] = useState(false);
   const [editingMask, setEditingMask] = useState(false);
   const [editingWorkId, setEditingWorkId] = useState<string | null>(null);
+  // 작품명·이야기를 입력 중인 작품
+  const [infoWorkId, setInfoWorkId] = useState<string | null>(null);
 
   if (editingMask) {
     return <MaskEditor student={student} onDone={() => setEditingMask(false)} onDirtyChange={onLockChange} />;
+  }
+  const infoIndex = student.works.findIndex((work) => work.id === infoWorkId);
+  if (infoIndex >= 0) {
+    return (
+      <WorkInfoEditor
+        student={student}
+        index={infoIndex}
+        onMove={setInfoWorkId}
+        onDone={() => setInfoWorkId(null)}
+        onDirtyChange={onLockChange}
+      />
+    );
   }
   const editingIndex = student.works.findIndex((work) => work.id === editingWorkId);
   if (editingIndex >= 0) {
@@ -165,7 +181,7 @@ function StudentDetail({
           </dl>
           <DeleteStudent student={student} onDeleted={onClose} />
         </aside>
-        <WorksSection student={student} onEdit={setEditingWorkId} />
+        <WorksSection student={student} onEdit={setEditingWorkId} onEditInfo={setInfoWorkId} />
       </div>
     </div>
   );
@@ -304,7 +320,15 @@ function StickerSection({ student, onEditMask }: { student: AdminStudent; onEdit
 
 /* ───────────── 작품 ───────────── */
 
-function WorksSection({ student, onEdit }: { student: AdminStudent; onEdit: (workId: string) => void }) {
+function WorksSection({
+  student,
+  onEdit,
+  onEditInfo,
+}: {
+  student: AdminStudent;
+  onEdit: (workId: string) => void;
+  onEditInfo: (workId: string) => void;
+}) {
   const toast = useToast();
   const [order, setOrder] = useState<Artwork[]>(student.works);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -378,7 +402,9 @@ function WorksSection({ student, onEdit }: { student: AdminStudent; onEdit: (wor
         <h3 className="section-label">
           작품 <span className="count">{order.length}</span>
         </h3>
-        <span className="muted small-text">끌어서 순서 바꾸기 · 더블클릭으로 편집 · 이미지를 끌어다 놓아 추가</span>
+        <span className="muted small-text">
+          끌어서 순서 바꾸기 · 더블클릭으로 사진 편집 · 아래 글자를 눌러 작품명·이야기 입력 · 이미지를 끌어다 놓아 추가
+        </span>
       </div>
 
       <div className="works-grid">
@@ -396,6 +422,7 @@ function WorksSection({ student, onEdit }: { student: AdminStudent; onEdit: (wor
             onDragEnter={() => moveOver(work.id)}
             onDragEnd={endDrag}
             onEdit={() => onEdit(work.id)}
+            onEditInfo={() => onEditInfo(work.id)}
           />
         ))}
         {Array.from({ length: uploading }, (_, i) => (
@@ -421,6 +448,7 @@ function WorkTile({
   onDragEnter,
   onDragEnd,
   onEdit,
+  onEditInfo,
 }: {
   work: Artwork;
   index: number;
@@ -430,6 +458,7 @@ function WorkTile({
   onDragEnter: () => void;
   onDragEnd: () => void;
   onEdit: () => void;
+  onEditInfo: () => void;
 }) {
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
@@ -451,7 +480,7 @@ function WorkTile({
 
   return (
     <div
-      className={`work-tile ${dragging ? "is-dragging" : ""} ${pending ? "is-pending" : ""}`}
+      className={`work-tile is-work ${dragging ? "is-dragging" : ""} ${pending ? "is-pending" : ""}`}
       draggable
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = "move";
@@ -480,6 +509,21 @@ function WorkTile({
       >
         <Trash2 size={13} />
         {confirming ? "삭제" : null}
+      </button>
+      {/* 작품명·이야기: 누르면 입력 화면 */}
+      <button
+        type="button"
+        className={`work-info ${work.title || work.story ? "" : "is-empty"}`}
+        onClick={onEditInfo}
+        onDoubleClick={(event) => event.stopPropagation()}
+        title="작품명·이야기 입력"
+      >
+        <span className="work-info-title">{work.title || (work.story ? "작품명 없음" : "+ 작품명·이야기")}</span>
+        {work.story ? (
+          <span className="work-info-story">
+            <FileText size={11} /> 이야기
+          </span>
+        ) : null}
       </button>
     </div>
   );

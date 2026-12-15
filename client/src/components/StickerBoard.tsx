@@ -3,7 +3,15 @@
 import Image from "next/image";
 import { BounceLoader } from "./BounceLoader";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   DEFAULT_SETTINGS,
   DEVICES,
@@ -13,9 +21,24 @@ import {
   type BoardSettings,
   type DeviceKey,
 } from "@/lib/board-settings";
-import { decodeMask, layoutStickers, type LayoutInput } from "@/lib/sticker-layout";
-import { bakeSticker, loadStickerImage, needsRebake, type BakedSticker } from "@/lib/sticker-bake";
-import { STUDENT_CLASS_COLORS, STUDENT_CLASS_LABELS, type StickerAsset, type StudentClass } from "@/types/student";
+import {
+  decodeMask,
+  layoutStickers,
+  type LayoutInput,
+} from "@/lib/sticker-layout";
+import {
+  bakeSticker,
+  loadStickerImage,
+  needsRebake,
+  type BakedSticker,
+} from "@/lib/sticker-bake";
+import { DOODLE_COLORS, DOODLES } from "@/data/doodles";
+import {
+  STUDENT_CLASS_COLORS,
+  STUDENT_CLASS_LABELS,
+  type StickerAsset,
+  type StudentClass,
+} from "@/types/student";
 
 export type BoardStudent = {
   slug: string;
@@ -35,6 +58,13 @@ const STICK_STEP = 95;
 /** 로딩 표시가 사라지기 시작한 뒤 첫 스티커가 붙기까지(ms) */
 const STICK_START = 180;
 
+/** 빈자리 낙서 그림: 배치에 쓰는 비율·기울기 */
+const DOODLE_SHAPES = DOODLES.map((doodle) => ({
+  aspect: doodle.width / doodle.height,
+  tilt: doodle.tilt,
+  mirror: doodle.mirror,
+}));
+
 const nextFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 export function StickerBoard({ students }: { students: BoardStudent[] }) {
@@ -47,7 +77,8 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
   const [profiles, setProfiles] = useState<BoardProfiles>(SAVED_PROFILES);
   const device = deviceForWidth(screenWidth);
   const settings = profiles[device];
-  const setSettings = (next: BoardSettings) => setProfiles((all) => ({ ...all, [device]: next }));
+  const setSettings = (next: BoardSettings) =>
+    setProfiles((all) => ({ ...all, [device]: next }));
   // seed가 null이면 새로고침할 때마다 새 seed → 크기·순서·위치가 매번 달라짐
   const [randomized, setRandomized] = useState<number | null>(null);
   const [fontFamily, setFontFamily] = useState<string | null>(null);
@@ -56,7 +87,9 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
     setRandomized(randomSeed());
     // 글꼴이 다 불러와진 뒤에 재야 이름 길이가 정확함
     let alive = true;
-    document.fonts.ready.then(() => alive && setFontFamily(getComputedStyle(document.body).fontFamily));
+    document.fonts.ready.then(
+      () => alive && setFontFamily(getComputedStyle(document.body).fontFamily),
+    );
     return () => {
       alive = false;
     };
@@ -68,8 +101,18 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
     if (!isDev) return;
     const onKey = (event: KeyboardEvent) => {
       // 한글 입력 상태에서도 되도록 event.code로 확인
-      if (event.code !== "KeyH" || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.target instanceof HTMLElement && event.target.closest("input[type=text], input[type=number], textarea")) return;
+      if (
+        event.code !== "KeyH" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      )
+        return;
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest("input[type=text], input[type=number], textarea")
+      )
+        return;
       setPanelHidden((hidden) => !hidden);
     };
     window.addEventListener("keydown", onKey);
@@ -84,7 +127,8 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
     const context = document.createElement("canvas").getContext("2d")!;
     context.font = `${settings.nameWeight} ${settings.nameSize}px ${fontFamily}`;
     // SVG 글자에 준 자간과 같게 (지원하는 브라우저에서)
-    if ("letterSpacing" in context) context.letterSpacing = `${settings.nameSize * 0.02}px`;
+    if ("letterSpacing" in context)
+      context.letterSpacing = `${settings.nameSize * 0.02}px`;
     return (text: string) => context.measureText(text).width;
   }, [fontFamily, settings.nameSize, settings.nameWeight]);
 
@@ -122,12 +166,28 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
         // 이름 뒤에 반(컬러칩 + 반 이름)이 붙으면 그만큼 더 길게 자리를 잡음
         textWidth:
           [...student.name].length * settings.nameSize * 1.02 +
-          (showTag ? ([...(STUDENT_CLASS_LABELS[student.group] ?? "")].length + 2.2) * tagSize * 1.02 : 0),
+          (showTag
+            ? ([...(STUDENT_CLASS_LABELS[student.group] ?? "")].length + 2.2) *
+              tagSize *
+              1.02
+            : 0),
       })),
     [students, settings.nameSize, showTag, tagSize],
   );
 
-  const { sizeScale, sizeVariance, sizeMin, sizeMax, gap, maxTilt, nameMode, nameOffset, nameSize, outline, shadow } = settings;
+  const {
+    sizeScale,
+    sizeVariance,
+    sizeMin,
+    sizeMax,
+    gap,
+    maxTilt,
+    nameMode,
+    nameOffset,
+    nameSize,
+    outline,
+    shadow,
+  } = settings;
   const layout = useMemo(() => {
     if (!width || seed === null) return null;
     return layoutStickers(inputs, {
@@ -144,10 +204,28 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
       gap,
       textOffset: nameOffset,
       outline,
+      doodles: DOODLE_SHAPES,
     });
-  }, [inputs, width, seed, maxTilt, nameMode, nameSize, sizeScale, sizeVariance, sizeMin, sizeMax, gap, nameOffset, outline]);
+  }, [
+    inputs,
+    width,
+    seed,
+    maxTilt,
+    nameMode,
+    nameSize,
+    sizeScale,
+    sizeVariance,
+    sizeMin,
+    sizeMax,
+    gap,
+    nameOffset,
+    outline,
+  ]);
 
-  const bySlug = useMemo(() => new Map(students.map((s) => [s.slug, s])), [students]);
+  const bySlug = useMemo(
+    () => new Map(students.map((s) => [s.slug, s])),
+    [students],
+  );
 
   // ── 1. 스티커 이미지를 전부 미리 불러오기 (그동안 가운데에 로딩 표시)
   // 배치가 처음 정해지면 그 크기에 맞는 해상도로 한 번만 받습니다.
@@ -156,7 +234,9 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
     layoutRef.current = layout;
   }, [layout]);
   const hasLayout = layout !== null;
-  const [images, setImages] = useState<Map<string, HTMLImageElement> | null>(null);
+  const [images, setImages] = useState<Map<string, HTMLImageElement> | null>(
+    null,
+  );
   useEffect(() => {
     const first = layoutRef.current;
     if (!first) return;
@@ -185,7 +265,9 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
   }, [hasLayout, students]);
 
   // ── 2. 흰 테두리·그림자를 캔버스에 한 번만 굽기 (스크롤할 때 필터를 다시 계산하지 않게)
-  const [baked, setBaked] = useState<Map<string, BakedSticker>>(() => new Map());
+  const [baked, setBaked] = useState<Map<string, BakedSticker>>(
+    () => new Map(),
+  );
   const bakedRef = useRef(baked);
   const [bakedOnce, setBakedOnce] = useState(false);
   useEffect(() => {
@@ -198,12 +280,16 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
         const image = images.get(item.id);
         if (!image) continue;
         const previous = next.get(item.id);
-        if (previous && !needsRebake(previous, item.width, outline, shadow)) continue;
+        if (previous && !needsRebake(previous, item.width, outline, shadow))
+          continue;
         // 하나 굽고 숨 돌리기: 로딩 애니메이션이 끊기지 않게
         if (changed) await nextFrame();
         if (!alive) return;
         try {
-          next.set(item.id, bakeSticker(image, item.width, item.height, outline, shadow));
+          next.set(
+            item.id,
+            bakeSticker(image, item.width, item.height, outline, shadow),
+          );
           changed = true;
         } catch {
           // 굽지 못하면 평범한 이미지로
@@ -229,12 +315,17 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
   useEffect(() => {
     const board = containerRef.current;
     if (!ready || !board) return;
-    const stickers = [...board.querySelectorAll<HTMLElement>(".sticker")];
+    // 낙서 그림도 스티커와 같은 순서(위에서부터)로 나타남
+    const stickers = [
+      ...board.querySelectorAll<HTMLElement>(".sticker, .board-doodle"),
+    ];
     for (const element of stickers) {
       element.classList.remove("is-in");
       element.style.animationDelay = "";
     }
-    const instant = entrance === "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const instant =
+      entrance === "none" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (instant || typeof IntersectionObserver === "undefined") {
       for (const element of stickers) element.classList.add("is-in");
       return;
@@ -246,7 +337,11 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
         slot = Math.max(slot, now);
         const shown = entries
           .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+          .sort(
+            (a, b) =>
+              a.boundingClientRect.top - b.boundingClientRect.top ||
+              a.boundingClientRect.left - b.boundingClientRect.left,
+          );
         for (const { target } of shown) {
           const element = target as HTMLElement;
           observer.unobserve(element);
@@ -259,7 +354,9 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
       { rootMargin: "0px 0px -6% 0px" },
     );
     // 다음 프레임에 관찰 시작 → 클래스를 뺐다 다시 넣을 때 애니메이션이 처음부터 다시 재생됨
-    const frame = requestAnimationFrame(() => stickers.forEach((element) => observer.observe(element)));
+    const frame = requestAnimationFrame(() =>
+      stickers.forEach((element) => observer.observe(element)),
+    );
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -292,11 +389,17 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
               if (nameMode === "repeat" && measure) {
                 const separator = " · "; // SVG는 연속 공백을 합치므로 줄바꿈 없는 공백
                 const length = item.textPathLength;
-                const dense = Math.max(1, Math.round(length / measure(student.name + separator)));
+                const dense = Math.max(
+                  1,
+                  Math.round(length / measure(student.name + separator)),
+                );
                 if (settings.nameRepeat >= 0.99) {
                   label = (student.name + separator).repeat(dense);
                 } else {
-                  const count = Math.max(1, Math.round(dense * settings.nameRepeat));
+                  const count = Math.max(
+                    1,
+                    Math.round(dense * settings.nameRepeat),
+                  );
                   const spacing = length / count;
                   // 이어 붙인 윤곽(두 바퀴)의 가운데 구간에 놓아 시작점에서 글자가 잘리지 않게
                   const at = (position: number) => {
@@ -307,7 +410,11 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
                   for (let i = 0; i < count; i++) {
                     const center = item.textTopOffset + i * spacing;
                     spread.push({ text: student.name, offset: at(center) });
-                    if (count > 1) spread.push({ text: "·", offset: at(center + spacing / 2) });
+                    if (count > 1)
+                      spread.push({
+                        text: "·",
+                        offset: at(center + spacing / 2),
+                      });
                   }
                 }
               }
@@ -332,7 +439,12 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
                 >
                   <span
                     className="sticker-art absolute block"
-                    style={{ left: item.pad, top: item.pad, width: item.width, height: item.height }}
+                    style={{
+                      left: item.pad,
+                      top: item.pad,
+                      width: item.width,
+                      height: item.height,
+                    }}
                   >
                     {art ? (
                       <BakedArt baked={art} width={item.width} />
@@ -356,29 +468,62 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
                       height={item.boxHeight}
                       aria-hidden
                     >
-                      <path id={`name-path-${item.id}`} d={spread ? item.textPath + item.textPath : item.textPath} fill="none" />
-                      <text fontSize={nameSize} fontWeight={settings.nameWeight} letterSpacing="0.02em">
+                      <path
+                        id={`name-path-${item.id}`}
+                        d={
+                          spread ? item.textPath + item.textPath : item.textPath
+                        }
+                        fill="none"
+                      />
+                      <text
+                        fontSize={nameSize}
+                        fontWeight={settings.nameWeight}
+                        letterSpacing="0.02em"
+                      >
                         {spread ? (
                           spread.map((mark, i) => (
-                            <textPath key={i} href={`#name-path-${item.id}`} startOffset={mark.offset} textAnchor="middle">
+                            <textPath
+                              key={i}
+                              href={`#name-path-${item.id}`}
+                              startOffset={mark.offset}
+                              textAnchor="middle"
+                            >
                               {mark.text}
                             </textPath>
                           ))
                         ) : nameMode === "repeat" ? (
-                          <textPath href={`#name-path-${item.id}`} textLength={item.textPathLength} lengthAdjust="spacing">
+                          <textPath
+                            href={`#name-path-${item.id}`}
+                            textLength={item.textPathLength}
+                            lengthAdjust="spacing"
+                          >
                             {label}
                           </textPath>
                         ) : (
-                          <textPath href={`#name-path-${item.id}`} startOffset={item.textTopOffset} textAnchor="middle">
+                          <textPath
+                            href={`#name-path-${item.id}`}
+                            startOffset={item.textTopOffset}
+                            textAnchor="middle"
+                          >
                             {label}
                             {/* 이름 바로 뒤에: 반 컬러칩 + 반 이름 (조금 작고 옅게) */}
                             {showTag && STUDENT_CLASS_LABELS[student.group] ? (
                               <>
                                 {"\u00a0\u00a0"}
-                                <tspan className="sticker-tag-chip" fontSize={tagSize * 0.8} style={{ fill: STUDENT_CLASS_COLORS[student.group] }}>
+                                <tspan
+                                  className="sticker-tag-chip"
+                                  fontSize={tagSize * 0.8}
+                                  style={{
+                                    fill: STUDENT_CLASS_COLORS[student.group],
+                                  }}
+                                >
                                   ●
                                 </tspan>
-                                <tspan className="sticker-tag" fontSize={tagSize} fontWeight={600}>
+                                <tspan
+                                  className="sticker-tag"
+                                  fontSize={tagSize}
+                                  fontWeight={600}
+                                >
                                   {"\u00a0"}
                                   {STUDENT_CLASS_LABELS[student.group]}
                                 </tspan>
@@ -393,9 +538,39 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
               );
             })
           : null}
+        {ready
+          ? layout.doodles.map((doodle, i) => {
+              const shape = DOODLES[doodle.kind]!;
+              return (
+                <svg
+                  key={i}
+                  className="board-doodle"
+                  viewBox={`0 0 ${shape.width} ${shape.height}`}
+                  width={doodle.width}
+                  height={doodle.height}
+                  style={{
+                    left: doodle.cx - doodle.width / 2,
+                    top: doodle.cy - doodle.height / 2,
+                    transform: `rotate(${doodle.rotation.toFixed(1)}deg)${doodle.flip ? " scaleX(-1)" : ""}`,
+                    fill: DOODLE_COLORS[doodle.tone % DOODLE_COLORS.length],
+                  }}
+                  aria-hidden
+                >
+                  {shape.paths.map((path, k) => (
+                    <path
+                      key={k}
+                      d={path.d}
+                      fillRule={path.evenOdd ? "evenodd" : undefined}
+                      clipRule={path.evenOdd ? "evenodd" : undefined}
+                    />
+                  ))}
+                </svg>
+              );
+            })
+          : null}
       </div>
 
-      {isDev && !panelHidden ? (
+      {/* {isDev && !panelHidden ? (
         <DevPanel
           profiles={profiles}
           device={device}
@@ -411,7 +586,7 @@ export function StickerBoard({ students }: { students: BoardStudent[] }) {
           }}
           count={students.length}
         />
-      ) : null}
+      ) : null} */}
     </>
   );
 }
@@ -433,7 +608,12 @@ function BakedArt({ baked, width }: { baked: BakedSticker; width: number }) {
     <span
       ref={holder}
       className="sticker-canvas"
-      style={{ left: -baked.margin * k, top: -baked.margin * k, width: baked.fullWidth * k, height: baked.fullHeight * k }}
+      style={{
+        left: -baked.margin * k,
+        top: -baked.margin * k,
+        width: baked.fullWidth * k,
+        height: baked.fullHeight * k,
+      }}
     />
   );
 }
@@ -468,9 +648,14 @@ function DevPanel({
   // 지금 화면 폭에 해당하는 기기의 설정을 고칩니다
   const settings = profiles[device];
   const current = DEVICES.find(({ key }) => key === device)!;
-  const setDevice = (next: BoardSettings) => onChange({ ...profiles, [device]: next });
-  const set = <K extends keyof BoardSettings>(key: K, value: BoardSettings[K]) => setDevice({ ...settings, [key]: value });
-  const changed = (key: DeviceKey) => JSON.stringify(profiles[key]) !== JSON.stringify(SAVED_PROFILES[key]);
+  const setDevice = (next: BoardSettings) =>
+    onChange({ ...profiles, [device]: next });
+  const set = <K extends keyof BoardSettings>(
+    key: K,
+    value: BoardSettings[K],
+  ) => setDevice({ ...settings, [key]: value });
+  const changed = (key: DeviceKey) =>
+    JSON.stringify(profiles[key]) !== JSON.stringify(SAVED_PROFILES[key]);
   const dirty = DEVICES.some(({ key }) => changed(key));
   const deviceDirty = changed(device);
 
@@ -486,7 +671,11 @@ function DevPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(profiles),
     });
-    setStatus(response.ok ? "세 기기 설정 모두 board-settings.json에 저장했어요" : "저장하지 못했어요");
+    setStatus(
+      response.ok
+        ? "세 기기 설정 모두 board-settings.json에 저장했어요"
+        : "저장하지 못했어요",
+    );
   };
 
   const copy = async () => {
@@ -497,9 +686,16 @@ function DevPanel({
   return (
     <div className="fixed right-4 bottom-4 z-50 flex max-h-[calc(100dvh-7rem)] w-72 flex-col rounded-2xl border border-zinc-200 bg-white/95 text-xs shadow-xl backdrop-blur">
       <div className="flex items-center">
-        <button type="button" className="flex min-w-0 flex-1 items-center justify-between py-3 pl-3 font-bold" onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 items-center justify-between py-3 pl-3 font-bold"
+          onClick={() => setOpen(!open)}
+        >
           <span>
-            보기 옵션 <span className="ml-0.5 rounded bg-zinc-100 px-1.5 py-0.5 font-semibold text-zinc-600">{current.label}</span>
+            보기 옵션{" "}
+            <span className="ml-0.5 rounded bg-zinc-100 px-1.5 py-0.5 font-semibold text-zinc-600">
+              {current.label}
+            </span>
           </span>
           <span className="font-normal text-zinc-400">
             {count}명 {dirty ? "· 저장 안 됨" : ""} {open ? "▾" : "▸"}
@@ -529,45 +725,105 @@ function DevPanel({
                   >
                     {label}
                     {changed(key) ? (
-                      <span className="absolute top-1 right-1.5 size-1.5 rounded-full bg-orange-400" title="저장 안 됨" />
+                      <span
+                        className="absolute top-1 right-1.5 size-1.5 rounded-full bg-orange-400"
+                        title="저장 안 됨"
+                      />
                     ) : null}
                   </span>
                 ))}
               </div>
               <p className="leading-relaxed text-zinc-500">
-                지금 화면은 <b className="text-zinc-800">{current.label}</b> (화면 폭 {screenWidth}px · {current.range}). 아래 값은{" "}
-                {current.label}에만 적용돼요. 다른 기기는 그 기기(또는 창 폭)로 열어서 조절하세요.
+                지금 화면은 <b className="text-zinc-800">{current.label}</b>{" "}
+                (화면 폭 {screenWidth}px · {current.range}). 아래 값은{" "}
+                {current.label}에만 적용돼요. 다른 기기는 그 기기(또는 창 폭)로
+                열어서 조절하세요.
               </p>
               <div className="flex items-center gap-1.5 text-zinc-500">
                 <span className="mr-auto">다른 기기 값 가져오기</span>
-                {DEVICES.filter(({ key }) => key !== device).map(({ key, label }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className="rounded-md bg-white px-2 py-1 font-semibold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-100"
-                    onClick={() => setDevice({ ...profiles[key] })}
-                  >
-                    {label}
-                  </button>
-                ))}
+                {DEVICES.filter(({ key }) => key !== device).map(
+                  ({ key, label }) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className="rounded-md bg-white px-2 py-1 font-semibold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-100"
+                      onClick={() => setDevice({ ...profiles[key] })}
+                    >
+                      {label}
+                    </button>
+                  ),
+                )}
               </div>
             </section>
 
             <Section title="배치">
-              <Slider label="크기" value={settings.sizeScale} min={0.5} max={1.8} step={0.05} format={(v) => `×${v.toFixed(2)}`} onChange={(v) => set("sizeScale", v)} />
-              <Slider label="크기 편차" value={settings.sizeVariance} min={0} max={2} step={0.1} format={(v) => (v === 0 ? "모두 같게" : `×${v.toFixed(1)}`)} onChange={(v) => set("sizeVariance", v)} />
-              <Slider label="가장 작은 크기" value={settings.sizeMin} min={0.3} max={1} step={0.05} format={(v) => `×${v.toFixed(2)}`} onChange={(v) => set("sizeMin", v)} />
-              <Slider label="가장 큰 크기" value={settings.sizeMax} min={1} max={2.5} step={0.05} format={(v) => `×${v.toFixed(2)}`} onChange={(v) => set("sizeMax", v)} />
-              <Slider label="스티커 사이 간격" value={settings.gap} min={0} max={40} step={1} format={(v) => `${v}px`} onChange={(v) => set("gap", v)} />
-              <Slider label="기울기" value={settings.maxTilt} min={0} max={25} step={1} format={(v) => `±${v}°`} onChange={(v) => set("maxTilt", v)} />
-              <Field label="배치 seed" hint={currentSeed !== null ? `#${currentSeed}` : ""}>
+              <Slider
+                label="크기"
+                value={settings.sizeScale}
+                min={0.5}
+                max={1.8}
+                step={0.05}
+                format={(v) => `×${v.toFixed(2)}`}
+                onChange={(v) => set("sizeScale", v)}
+              />
+              <Slider
+                label="크기 편차"
+                value={settings.sizeVariance}
+                min={0}
+                max={2}
+                step={0.1}
+                format={(v) => (v === 0 ? "모두 같게" : `×${v.toFixed(1)}`)}
+                onChange={(v) => set("sizeVariance", v)}
+              />
+              <Slider
+                label="가장 작은 크기"
+                value={settings.sizeMin}
+                min={0.3}
+                max={1}
+                step={0.05}
+                format={(v) => `×${v.toFixed(2)}`}
+                onChange={(v) => set("sizeMin", v)}
+              />
+              <Slider
+                label="가장 큰 크기"
+                value={settings.sizeMax}
+                min={1}
+                max={2.5}
+                step={0.05}
+                format={(v) => `×${v.toFixed(2)}`}
+                onChange={(v) => set("sizeMax", v)}
+              />
+              <Slider
+                label="스티커 사이 간격"
+                value={settings.gap}
+                min={0}
+                max={40}
+                step={1}
+                format={(v) => `${v}px`}
+                onChange={(v) => set("gap", v)}
+              />
+              <Slider
+                label="기울기"
+                value={settings.maxTilt}
+                min={0}
+                max={25}
+                step={1}
+                format={(v) => `±${v}°`}
+                onChange={(v) => set("maxTilt", v)}
+              />
+              <Field
+                label="배치 seed"
+                hint={currentSeed !== null ? `#${currentSeed}` : ""}
+              >
                 <Segmented
                   value={settings.seed === null ? "random" : "fixed"}
                   options={[
                     ["random", "매번 랜덤"],
                     ["fixed", "지금 배치로 고정"],
                   ]}
-                  onChange={(v) => set("seed", v === "fixed" ? currentSeed : null)}
+                  onChange={(v) =>
+                    set("seed", v === "fixed" ? currentSeed : null)
+                  }
                 />
               </Field>
             </Section>
@@ -590,7 +846,14 @@ function DevPanel({
                 ]}
                 onChange={(v) => set("nameOnHover", v === "hover")}
               />
-              <Field label="반 표시" hint={settings.nameMode === "once" ? "이름 옆" : "이름 '한 번'일 때만"}>
+              <Field
+                label="반 표시"
+                hint={
+                  settings.nameMode === "once"
+                    ? "이름 옆"
+                    : "이름 '한 번'일 때만"
+                }
+              >
                 <Segmented
                   value={settings.classTag ? "on" : "off"}
                   options={[
@@ -602,17 +865,69 @@ function DevPanel({
               </Field>
               {settings.nameMode === "repeat" ? (
                 <>
-                  <Slider label="반복 양 (이름 개수)" value={settings.nameRepeat} min={0.1} max={1} step={0.05} format={(v) => (v >= 0.99 ? "빽빽하게" : `${Math.round(v * 100)}% · 간격 넓게`)} onChange={(v) => set("nameRepeat", v)} />
+                  <Slider
+                    label="반복 양 (이름 개수)"
+                    value={settings.nameRepeat}
+                    min={0.1}
+                    max={1}
+                    step={0.05}
+                    format={(v) =>
+                      v >= 0.99
+                        ? "빽빽하게"
+                        : `${Math.round(v * 100)}% · 간격 넓게`
+                    }
+                    onChange={(v) => set("nameRepeat", v)}
+                  />
                 </>
               ) : null}
-              <Slider label="스티커와 이름 사이" value={settings.nameOffset} min={0} max={30} step={1} format={(v) => `${v}px`} onChange={(v) => set("nameOffset", v)} />
-              <Slider label="글자 크기" value={settings.nameSize} min={8} max={20} step={0.5} format={(v) => `${v}px`} onChange={(v) => set("nameSize", v)} />
-              <Slider label="글자 굵기" value={settings.nameWeight} min={300} max={800} step={100} format={(v) => `${v}`} onChange={(v) => set("nameWeight", v)} />
+              <Slider
+                label="스티커와 이름 사이"
+                value={settings.nameOffset}
+                min={0}
+                max={30}
+                step={1}
+                format={(v) => `${v}px`}
+                onChange={(v) => set("nameOffset", v)}
+              />
+              <Slider
+                label="글자 크기"
+                value={settings.nameSize}
+                min={8}
+                max={20}
+                step={0.5}
+                format={(v) => `${v}px`}
+                onChange={(v) => set("nameSize", v)}
+              />
+              <Slider
+                label="글자 굵기"
+                value={settings.nameWeight}
+                min={300}
+                max={800}
+                step={100}
+                format={(v) => `${v}`}
+                onChange={(v) => set("nameWeight", v)}
+              />
             </Section>
 
             <Section title="스티커 효과">
-              <Slider label="흰 테두리" value={settings.outline} min={0} max={16} step={1} format={(v) => (v === 0 ? "없음" : `${v}px`)} onChange={(v) => set("outline", v)} />
-              <Slider label="그림자" value={settings.shadow} min={0} max={1} step={0.05} format={(v) => (v === 0 ? "없음" : `${Math.round(v * 100)}%`)} onChange={(v) => set("shadow", v)} />
+              <Slider
+                label="흰 테두리"
+                value={settings.outline}
+                min={0}
+                max={16}
+                step={1}
+                format={(v) => (v === 0 ? "없음" : `${v}px`)}
+                onChange={(v) => set("outline", v)}
+              />
+              <Slider
+                label="그림자"
+                value={settings.shadow}
+                min={0}
+                max={1}
+                step={0.05}
+                format={(v) => (v === 0 ? "없음" : `${Math.round(v * 100)}%`)}
+                onChange={(v) => set("shadow", v)}
+              />
               <Field label="마우스 올릴 때">
                 <Segmented
                   value={settings.hover}
@@ -640,14 +955,27 @@ function DevPanel({
           </div>
 
           <div className="grid gap-2 border-t border-zinc-100 p-3">
-            <button type="button" className="rounded-lg bg-zinc-100 py-2 font-bold hover:bg-zinc-200" onClick={onShuffle}>
+            <button
+              type="button"
+              className="rounded-lg bg-zinc-100 py-2 font-bold hover:bg-zinc-200"
+              onClick={onShuffle}
+            >
               다시 섞기
             </button>
             <div className="grid grid-cols-3 gap-1.5">
-              <button type="button" className="rounded-lg bg-black py-2 font-bold text-white hover:bg-zinc-800 disabled:opacity-40" disabled={!dirty} onClick={save}>
+              <button
+                type="button"
+                className="rounded-lg bg-black py-2 font-bold text-white hover:bg-zinc-800 disabled:opacity-40"
+                disabled={!dirty}
+                onClick={save}
+              >
                 저장
               </button>
-              <button type="button" className="rounded-lg bg-zinc-100 py-2 font-semibold hover:bg-zinc-200" onClick={copy}>
+              <button
+                type="button"
+                className="rounded-lg bg-zinc-100 py-2 font-semibold hover:bg-zinc-200"
+                onClick={copy}
+              >
                 JSON 복사
               </button>
               <button
@@ -660,10 +988,16 @@ function DevPanel({
                 되돌리기
               </button>
             </div>
-            <button type="button" className="text-zinc-400 hover:text-zinc-700" onClick={() => setDevice({ ...DEFAULT_SETTINGS })}>
+            <button
+              type="button"
+              className="text-zinc-400 hover:text-zinc-700"
+              onClick={() => setDevice({ ...DEFAULT_SETTINGS })}
+            >
               {current.label} 설정을 처음 기본값으로
             </button>
-            {status ? <p className="text-center text-zinc-500">{status}</p> : null}
+            {status ? (
+              <p className="text-center text-zinc-500">{status}</p>
+            ) : null}
           </div>
         </>
       ) : null}
@@ -674,13 +1008,23 @@ function DevPanel({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-2.5">
-      <h3 className="text-[11px] font-bold tracking-wide text-zinc-400">{title}</h3>
+      <h3 className="text-[11px] font-bold tracking-wide text-zinc-400">
+        {title}
+      </h3>
       {children}
     </section>
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="grid gap-1.5">
       <span className="flex justify-between text-zinc-500">
@@ -711,7 +1055,10 @@ function Slider({
   return (
     <label className="grid gap-1">
       <span className="flex justify-between text-zinc-500">
-        {label} <span className="font-semibold text-zinc-800 tabular-nums">{format(value)}</span>
+        {label}{" "}
+        <span className="font-semibold text-zinc-800 tabular-nums">
+          {format(value)}
+        </span>
       </span>
       <input
         type="range"

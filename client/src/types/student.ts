@@ -65,6 +65,10 @@ export type WorkEdit = {
 
 export type Artwork = ImageAsset & {
   id: string;
+  /** 작품명 (있는 작품만. 없으면 아무것도 표시하지 않음) */
+  title?: string;
+  /** 작품 이야기: 아이들이 쓴 짧은 글 (있는 작품만). 줄바꿈은 그대로 보임 */
+  story?: string;
   /** 편집했다면 그 값 (원본은 admin/.sources에 보관, 배포 안 됨) */
   edit?: WorkEdit;
 };

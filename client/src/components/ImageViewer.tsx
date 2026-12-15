@@ -13,6 +13,7 @@ import { BounceLoader } from "./BounceLoader";
  *           확대 안 한 상태에선 옆으로 밀어 이전·다음 작품, 아래로 내려 닫기
  * - PC: 더블클릭·휠로 확대, 끌어서 이동, ←/→로 이전·다음, Esc로 닫기
  * - 휴대폰 "뒤로" 제스처로도 닫힘 (열 때 history에 한 칸 쌓음)
+ * - 작품명이 있으면 위 띠에 이름과 함께, 이야기가 있으면 아래 패널에 (위 오른쪽 버튼으로 펼치고 접음)
  */
 
 const MAX_SCALE = 5;
@@ -25,12 +26,15 @@ export function ImageViewer({
   name,
   works,
   start,
+  startWithStory = false,
   onChange,
   onClose,
 }: {
   name: string;
   works: Artwork[];
   start: number;
+  /** 종이의 "이야기 보기"로 열었으면 이야기 패널을 펼친 채로 시작 */
+  startWithStory?: boolean;
   /** 보고 있는 작품이 바뀔 때 (뒤의 스케치북도 같은 장으로) */
   onChange: (index: number) => void;
   onClose: () => void;
@@ -40,12 +44,15 @@ export function ImageViewer({
   const [zoomed, setZoomed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [hint, setHint] = useState(true);
+  // 이야기 패널을 펼쳐 둘지 (이야기가 없는 작품으로 넘기면 안 보이고, 있는 작품으로 오면 다시 보임)
+  const [storyOpen, setStoryOpen] = useState(startWithStory);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const view = useRef<View>({ scale: 1, x: 0, y: 0 });
   const [fit, setFit] = useState({ width: 0, height: 0 });
   const work = works[index]!;
+  const showStory = storyOpen && !!work.story;
 
   /* ── 화면에 맞춘 그림 크기 ── */
   useLayoutEffect(() => {
@@ -290,7 +297,7 @@ export function ImageViewer({
   return createPortal(
     <div
       ref={rootRef}
-      className={`viewer ${closing ? "is-closing" : ""}`}
+      className={`viewer ${closing ? "is-closing" : ""} ${showStory ? "has-story" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={`${name} 학생의 작품 ${index + 1} 크게 보기`}
@@ -298,11 +305,26 @@ export function ImageViewer({
       <div className="viewer-bar">
         <p className="viewer-caption">
           <b>{name}</b>
+          {work.title ? <em className="viewer-title">{work.title}</em> : null}
           <span>
             {index + 1} / {works.length}
           </span>
         </p>
         <div className="viewer-actions">
+          {work.story ? (
+            <button
+              type="button"
+              className={`viewer-button viewer-story-toggle ${storyOpen ? "is-on" : ""}`}
+              onClick={() => setStoryOpen((open) => !open)}
+              aria-pressed={storyOpen}
+              aria-label={storyOpen ? "작품 이야기 접기" : "작품 이야기 보기"}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M5 6.5h14M5 11h14M5 15.5h9" />
+              </svg>
+              <span>이야기</span>
+            </button>
+          ) : null}
           <button type="button" className="viewer-button" onClick={toggleZoom} aria-label={zoomed ? "원래 크기로" : "확대"}>
             <svg viewBox="0 0 24 24" aria-hidden>
               <circle cx="10.5" cy="10.5" r="6.5" />
@@ -351,7 +373,17 @@ export function ImageViewer({
         </button>
       ) : null}
 
-      <p className={`viewer-hint ${hint && !zoomed ? "" : "is-hidden"}`} aria-hidden>
+      {/* 작품 이야기: 그림 아래 패널 (그림은 남은 자리에 맞춰 줄어듦) */}
+      {showStory ? (
+        <section className="viewer-story" aria-label="작품 이야기">
+          <div className="viewer-story-inner">
+            {work.title ? <h2>{work.title}</h2> : null}
+            <p>{work.story}</p>
+          </div>
+        </section>
+      ) : null}
+
+      <p className={`viewer-hint ${hint && !zoomed && !showStory ? "" : "is-hidden"}`} aria-hidden>
         <span className="for-touch">두 손가락으로 벌리거나 두 번 탭하면 확대돼요</span>
         <span className="for-mouse">더블클릭하거나 휠을 굴리면 확대돼요</span>
       </p>

@@ -2284,3 +2284,176 @@ kbd {
   padding: 0 12px;
   white-space: nowrap;
 }
+
+/* ───────────── 작품명·이야기 ───────────── */
+/* 작품 타일: 사진 아래 한 줄에 작품명 (없으면 입력 안내). 사진 위 표시들은 그만큼 위로 */
+.work-tile.is-work {
+  --info-h: 36px;
+  aspect-ratio: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.work-tile.is-work img {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.work-tile.is-work :is(.work-index, .work-edit, .work-edited) {
+  bottom: calc(8px + var(--info-h));
+}
+
+.work-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--info-h);
+  padding: 0 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.work-info:hover {
+  background: var(--hover);
+}
+
+.work-info.is-empty {
+  color: var(--faint);
+  font-weight: 500;
+}
+
+.work-info-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.work-info-story {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* 입력 화면: 왼쪽 사진(이전/다음) · 오른쪽 입력 */
+.info-count {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.work-info-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  gap: 24px;
+  align-items: start;
+}
+
+.work-info-photo {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.work-info-photo img {
+  width: 100%;
+  height: 440px;
+  object-fit: contain;
+}
+
+.work-info-nav {
+  display: flex;
+  justify-content: space-between;
+}
+
+.work-info-fields {
+  display: grid;
+  gap: 20px;
+}
+
+.char-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.char-count.is-over {
+  color: var(--danger);
+}
+
+.textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.textarea:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgb(24 24 27 / 0.08);
+}
+
+/* 사이트에서처럼: 작품명 + 이야기 두 줄(넘치면 …) */
+.work-info-preview {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.work-info-preview-label {
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.work-info-preview strong {
+  font-size: 15px;
+}
+
+.work-info-preview p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #71717a;
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+@media (max-width: 900px) {
+  .work-info-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .work-info-photo img {
+    height: 300px;
+  }
+}

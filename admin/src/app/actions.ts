@@ -26,6 +26,7 @@ import { encodeAt, prepareForEncode } from "@/lib/image-utils";
 import { buildStorageReport, removeOrphans, type StorageReport } from "@/lib/storage-report";
 
 import { slugProblem } from "@/lib/slug";
+import { cleanWorkInfo, withWorkInfo, WORK_STORY_MAX, WORK_TITLE_MAX, type WorkInfo } from "@/lib/work-info";
 
 export type StudentInfo = { name: string; slug: string; class: StudentClass };
 
@@ -289,10 +290,32 @@ export async function editWork(slug: string, workId: string, input: WorkEdit | n
     if (!work) throw new Error("작품을 찾을 수 없어요. 새로고침 후 다시 시도해주세요.");
     const resolved = input ? resolveEdit(input) : null;
     const edit = resolved && !isIdentityEdit(resolved) ? resolved : undefined;
-    const next = await assets.editWork(slug, work, edit);
+    // 사진만 새로 만들고 작품명·이야기는 그대로
+    const next = withWorkInfo(await assets.editWork(slug, work, edit), work);
     await students.update(slug, {
       ...current,
       works: current.works.map((item) => (item.id === workId ? next : item)),
+      updatedAt: new Date().toISOString(),
+    });
+    refresh();
+    return { ok: true };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** 작품명·작품 이야기 저장. 둘 다 비우면 사이트에서 사진만 보입니다. */
+export async function updateWorkInfo(slug: string, workId: string, input: WorkInfo): Promise<Result> {
+  try {
+    const current = await findOrThrow(slug);
+    const work = current.works.find((item) => item.id === workId);
+    if (!work) throw new Error("작품을 찾을 수 없어요. 새로고침 후 다시 시도해주세요.");
+    const info = cleanWorkInfo(input);
+    if (info.title.length > WORK_TITLE_MAX) throw new Error(`작품명은 ${WORK_TITLE_MAX}자까지 쓸 수 있어요.`);
+    if (info.story.length > WORK_STORY_MAX) throw new Error(`작품 이야기는 ${WORK_STORY_MAX}자까지 쓸 수 있어요.`);
+    await students.update(slug, {
+      ...current,
+      works: current.works.map((item) => (item.id === workId ? withWorkInfo(item, info) : item)),
       updatedAt: new Date().toISOString(),
     });
     refresh();
